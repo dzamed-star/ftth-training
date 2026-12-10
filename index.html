@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6bcb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FTTH">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>FTTH Training</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre">
+    <div><h1>FTTH Training</h1><p data-t="slogan"></p></div>
+    <select id="langue" aria-label="Language">
+      <option value="fr">FR</option><option value="en">EN</option><option value="ar">ع</option>
+    </select>
+  </header>
+
+  <main>
+    <section id="accueil">
+      <h2 data-t="theme"></h2>
+      <div id="themes" class="tuiles"></div>
+      <h2 data-t="nombre"></h2>
+      <select id="nombre" class="cache">
+        <option>5</option><option selected>10</option><option>20</option><option value="999" data-t="toutes"></option>
+      </select>
+      <div id="segments"></div>
+      <button id="btn-train" data-t="train"></button>
+      <button id="btn-exam" class="secondaire" data-t="exam"></button>
+    </section>
+
+    <section id="outil" class="cache">
+      <div class="card resultat"><p id="resultat-bilan"></p></div>
+      <div class="card grille">
+        <label><span data-t="km"></span><input id="c-km" type="number" inputmode="decimal" value="5" min="0" step="0.1"></label>
+        <label><span data-t="soudures"></span><input id="c-soud" type="number" inputmode="numeric" value="6" min="0"></label>
+        <label><span data-t="connecteurs"></span><input id="c-conn" type="number" inputmode="numeric" value="4" min="0"></label>
+        <label><span data-t="c1"></span><select id="c-s1"></select></label>
+        <label><span data-t="c2"></span><select id="c-s2"></select></label>
+      </div>
+      <p class="info" data-t="note"></p>
+    </section>
+
+    <section id="fibres" class="cache"></section>
+
+    <section id="progres" class="cache">
+      <div class="card chiffre"><strong id="s-meilleur"></strong><span data-t="s_meilleur"></span></div>
+      <div class="duo">
+        <div class="card chiffre"><strong id="s-revoir"></strong><span data-t="s_revoir"></span></div>
+        <div class="card chiffre"><strong id="s-total"></strong><span data-t="s_total"></span></div>
+      </div>
+      <button id="btn-erreurs" data-t="erreurs"></button>
+      <p class="info centre" data-t="pied"></p>
+    </section>
+
+    <section id="quiz" class="cache">
+      <div class="ligne"><span id="progression"></span><span id="chrono"></span></div>
+      <div class="jauge"><div id="jauge"></div></div>
+      <div class="card"><h2 id="question"></h2></div>
+      <div id="choix"></div>
+      <p id="explication" class="info"></p>
+      <button id="btn-suivant" class="cache" data-t="suivant"></button>
+      <button id="btn-quitter" class="secondaire" data-t="quitter"></button>
+    </section>
+
+    <section id="bilan" class="cache">
+      <div id="anneau"><span id="pct" dir="ltr"></span></div>
+      <h2 id="score" class="centre"></h2>
+      <div id="corrige"></div>
+      <button id="btn-accueil" data-t="accueil"></button>
+    </section>
+  </main>
+
+  <nav id="onglets">
+    <button data-page="accueil"><b>🎓</b><span data-t="o_train"></span></button>
+    <button data-page="fibres"><b>🧵</b><span data-t="o_fibres"></span></button>
+    <button data-page="outil"><b>🧮</b><span data-t="o_calc"></span></button>
+    <button data-page="progres"><b>📊</b><span data-t="o_progres"></span></button>
+  </nav>
+  <script src="questions.js"></script>
+  <script src="questions.en.js"></script>
+  <script src="questions.ar.js"></script>
+  <script src="fibres.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
