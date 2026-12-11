@@ -220,6 +220,7 @@ function calculer() {
     + COUPLEURS[$("c-s1").value] + COUPLEURS[$("c-s2").value];
   const total = pertes + 3;
   const reste = 28 - total;
+  tracerOTDR();
   $("resultat-bilan").textContent = t(reste >= 0 ? "conforme" : "depassement",
     { pertes: pertes.toFixed(2), total: total.toFixed(2), reste: Math.abs(reste).toFixed(2) });
 }
@@ -229,6 +230,7 @@ const CAPACITES = [12, 24, 48, 72, 96, 144, 288];
 const capacite = n => n <= 0 ? "-" : n <= 288 ? `${CAPACITES.find(c => c >= n)}F` : `${Math.ceil(n / 288)} × 288F`;
 
 function calcQuant() {
+  tracerOTDR();
   const v = id => Math.max(0, Number($(id).value) || 0);
   const reserve = 1 + v("q-spare") / 100;
   const homes = Math.ceil(v("q-homes")), n1 = Number($("q-n1").value), n2 = Number($("q-n2").value);
@@ -302,6 +304,76 @@ function calcPassifs() {
     ...[[surFacade, "p_fa"], [cablesD2 - surFacade, "p_po"]].filter(([n]) => n > 0)
       .map(([n, lieu]) => ligne(`${t("p_cab_d2")} 12FO, ${t(lieu)}`, n, (n * kmD2).toFixed(1))),
     ...boitiers(t("p_bt"), pointsT, tr), ...boitiers(t("p_bd"), pointsD, fibD));
+}
+
+// Schéma de la liaison, façon trace OTDR : de l'OLT jusqu'à l'ONT
+function tracerOTDR() {
+  const v = id => Math.max(0, Number($(id).value) || 0);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, texte) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, x]) => e.setAttribute(k, x)); if (texte !== undefined) e.textContent = texte; return e; };
+  const total = Math.max(0.1, v("c-km")), alpha = 0.35;
+  const lg = [v("q-lt"), v("q-l1"), v("q-l2")], somme = lg.reduce((a, b) => a + b, 0) || 3;
+  const [lt, l1, l2] = (somme ? lg : [1, 1, 1]).map(x => x / (somme || 3) * total);
+  const sites = [[0, "OLT"], [lt, "SRO"], [lt + l1, "PBO"], [total, "ONT"]];
+  const debut = [0, lt, lt + l1], fin = [lt, lt + l1, total];
+
+  const evts = []; // { x, type, perte }
+  const nbConn = Math.round(v("c-conn")), places = [0, lt, lt + l1, total];
+  for (let k = 0; k < nbConn; k++) evts.push({ x: places[Math.min(k, 3)], type: "ev_conn", perte: 0.5, ordre: 0 });
+  const nbSoud = Math.round(v("c-soud")), part = lg.map(x => Math.floor(nbSoud * x / somme));
+  part[0] += nbSoud - part.reduce((a, b) => a + b, 0);
+  part.forEach((m, s) => { for (let k = 1; k <= m; k++) evts.push({ x: debut[s] + (fin[s] - debut[s]) * k / (m + 1), type: "ev_soud", perte: 0.1, ordre: 1 }); });
+  if (COUPLEURS[$("c-s1").value] > 0) evts.push({ x: lt, type: "ev_spl", perte: COUPLEURS[$("c-s1").value], nom: $("c-s1").value, ordre: 2 });
+  if (COUPLEURS[$("c-s2").value] > 0) evts.push({ x: lt + l1, type: "ev_spl", perte: COUPLEURS[$("c-s2").value], nom: $("c-s2").value, ordre: 2 });
+  evts.sort((a, b) => a.x - b.x || a.ordre - b.ordre);
+
+  // Niveau (dB) : pente de la fibre entre deux événements, marche à chaque événement
+  const dx = total * 0.012;
+  let niveau = 0, xPrec = 0;
+  const pts = [[0, 0]];
+  evts.forEach(e => {
+    niveau -= alpha * (e.x - xPrec); xPrec = e.x;
+    pts.push([e.x, niveau]);
+    if (e.type === "ev_conn") pts.push([e.x + dx * 0.4, niveau + 1.6]);
+    niveau -= e.perte; e.niveau = niveau;
+    pts.push([e.x + dx, niveau]);
+  });
+  niveau -= alpha * (total - xPrec); pts.push([total, niveau]);
+
+  const W = 360, H = 262, g = 40, d = 34, b = 38, r = 12;
+  const yMax = 3, yMin = Math.floor(Math.min(-30, niveau - 3) / 5) * 5;
+  const X = x => g + (W - g - r) * x / total, Y = y => d + (H - d - b) * (yMax - y) / (yMax - yMin);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img" });
+  const doux = "var(--doux)", bord = "var(--bord)";
+  for (let y = 0; y >= yMin; y -= 5) {
+    svg.append(el("line", { x1: g, x2: W - r, y1: Y(y), y2: Y(y), stroke: bord }), el("text", { x: g - 4, y: Y(y) + 3, "text-anchor": "end", "font-size": 9, fill: doux }, y));
+  }
+  const pas = total <= 2 ? 0.5 : total <= 6 ? 1 : total <= 15 ? 2 : 5;
+  for (let x = 0; x <= total + 1e-9; x += pas) svg.append(el("text", { x: X(x), y: H - b + 12, "text-anchor": "middle", "font-size": 9, fill: doux }, +x.toFixed(2)));
+  svg.append(el("text", { x: g + (W - g - r) / 2, y: H - 6, "text-anchor": "middle", "font-size": 9.5, fill: doux }, t("t_dist")),
+    el("text", { x: 10, y: d + (H - d - b) / 2, "text-anchor": "middle", "font-size": 9.5, fill: doux, transform: `rotate(-90 10 ${d + (H - d - b) / 2})` }, t("t_niv")));
+  [[-28, "#d64545", "t_lim"], [-25, "#e08a1e", "t_marge"]].forEach(([y, c, cle]) => {
+    svg.append(el("line", { x1: g, x2: W - r, y1: Y(y), y2: Y(y), stroke: c, "stroke-dasharray": "5 4", "stroke-width": 1.2 }),
+      el("text", { x: W - r - 2, y: Y(y) - 3, "text-anchor": "end", "font-size": 8.5, fill: c }, t(cle)));
+  });
+  const fin_ligne = [-99, -99, -99]; // décale les étiquettes trop proches sur 3 rangées
+  sites.forEach(([x, nom]) => {
+    const px = Math.min(W - 16, Math.max(g + 8, X(x)));
+    let rang = fin_ligne.findIndex(f => px - f >= 30); if (rang < 0) rang = 2;
+    fin_ligne[rang] = px;
+    svg.append(el("line", { x1: X(x), x2: X(x), y1: 12 + rang * 9, y2: H - b, stroke: bord, "stroke-dasharray": "2 3" }),
+      el("text", { x: px, y: 10 + rang * 9, "text-anchor": "middle", "font-size": 9, "font-weight": 700, fill: "var(--texte)" }, nom));
+  });
+  svg.append(el("polyline", { points: pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 1.8, "stroke-linejoin": "round" }));
+  $("otdr").replaceChildren(svg);
+
+  // Tableau d'événements, comme sur un OTDR
+  const ligne = (...c) => { const r = document.createElement("tr"); c.forEach(x => r.append(creer("td", String(x)))); return r; };
+  const entete = document.createElement("tr");
+  [t("ev_km"), t("ev_evt"), t("ev_perte"), t("ev_niv")].forEach(x => entete.append(creer("th", x)));
+  $("ev-table").replaceChildren(entete,
+    ...evts.map(e => ligne(e.x.toFixed(2), t(e.type) + (e.nom ? ` ${e.nom}` : ""), e.perte.toFixed(1), e.niveau.toFixed(1))),
+    ligne(total.toFixed(2), t("ev_fin"), "", niveau.toFixed(1)));
 }
 
 function changerLangue(code) {

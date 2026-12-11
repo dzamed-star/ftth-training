@@ -16,6 +16,8 @@ A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HT
 
 ## Features
 
+- OTDR-style diagram of the optical budget, from the OLT to the ONT, with an event table
+
 - 179 questions in 11 topics, including APS / APD studies and copper-to-FTTH migration, with explanations
 - Practice mode (instant correction) and timed exam
 - Review of your mistakes

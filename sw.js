@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne : réseau d'abord, copie locale si pas de connexion.
-const CACHE = "ftth-v18";
+const CACHE = "ftth-v19";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "fibres.js", "materiel.js", "olt.svg", "ont.svg", "bng.svg", "alimentation.svg",
   "coupleur.svg", "cable.svg", "odf.svg", "pbo.svg", "connectique.svg", "monomode.svg", "multimode.svg", "cable_souterrain.svg", "cable_aerien.svg", "cable_interieur.svg", "sc_apc.svg", "sc_upc.svg", "lc.svg", "fc.svg", "st.svg", 
   "i18n.js", "questions.js", "questions.en.js",
