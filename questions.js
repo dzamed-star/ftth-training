@@ -168,5 +168,40 @@ BANQUES.fr = {
     ["Que désigne la PTO ?",["Prise Terminale Optique","Poste de Transmission OLT","Perte Totale Optique","Pince à Tirer les Optiques"],0,"C'est la prise installée dans le logement."],
     ["Qu'apporte un câble prêt-à-brancher (préconnectorisé) ?",["Moins de soudures et pose plus rapide","Plus de pertes nulles","Une alimentation électrique","Un débit doublé"],0,"En contrepartie, la gestion des longueurs doit être anticipée."],
     ["Quel critère est commun à tout matériel passif extérieur ?",["Résistance aux UV, à l'eau et aux variations de température","Compatibilité Bluetooth","Écran tactile","Autonomie de batterie"],0,"Le passif doit durer de nombreuses années dehors."]
+  ],
+  "APS : étude préliminaire": [
+    ["Que signifie APS ?",["Avant-Projet Sommaire","Appel Public de Soumission","Analyse de Perte Standard","Armoire de Protection Secteur"],0,"L'APS définit les grandes lignes du projet : périmètre, architecture, coût estimé."],
+    ["Quel est le livrable principal d'un APS ?",["Architecture cible, périmètre et estimation budgétaire","Plans d'exécution cotés","Procès-verbal de réception","Plan de récolement"],0,"L'APS sert à décider de la faisabilité et du budget."],
+    ["Quelle donnée collecter en premier pour une zone cuivre à moderniser ?",["Nombre de logements et de lignes par zone desservie","La couleur des armoires","Le modèle des téléphones clients","La marque des ONT"],0,"Elle conditionne le dimensionnement de tout le réseau."],
+    ["Pourquoi réutiliser les conduites existantes ?",["Le génie civil pèse le plus dans le coût : on réduit coût et délai","Pour augmenter le débit","Pour supprimer le bilan optique","Parce que c'est obligatoire dans tous les cas"],0,"À condition que leur état et leur taux d'occupation soient vérifiés."],
+    ["Quelle est la précision attendue d'une estimation APS ?",["Ordre de grandeur, moins précise que l'APD","Exacte au dinar près","Aucune estimation n'est faite","Identique à la facture finale"],0,"L'estimation s'affine à l'APD avec les métrés."],
+    ["Que fixe-t-on en APS au sujet du splittage ?",["Le principe (ratio, un ou deux niveaux) et les zones de concentration","L'emplacement exact de chaque fibre","La couleur des coupleurs","Le mot de passe des ONT"],0,"Le détail précis vient ensuite, à l'APD."],
+    ["Comment découpe-t-on généralement la zone d'étude ?",["Par zones de desserte rattachées à un NRO, puis découpées en zones de SRO","Au hasard","Par couleur de câble","Par marque de matériel"],0,"Un découpage clair permet de phaser les travaux."],
+    ["Quel indicateur influence la rentabilité d'un déploiement FTTH ?",["Le taux de raccordement (take rate) estimé","La couleur du logo","Le nombre de pages du rapport","La longueur du nom du projet"],0,"Plus il est élevé, plus le coût par abonné baisse."],
+    ["Quels risques identifier dès l'APS ?",["Conduites saturées, autorisations, accès aux immeubles","La météo du mois prochain seulement","Le choix du fond d'écran","Aucun risque"],0,"Les identifier tôt évite des dérives de coût et de délai."],
+    ["Qu'est-ce qui permet de passer de l'APS à l'APD ?",["La validation de l'APS par le maître d'ouvrage","La fin des travaux","La facturation","La mise en service"],0,"L'APD ne démarre qu'avec un périmètre validé."]
+  ],
+  "APD : étude détaillée": [
+    ["Que signifie APD ?",["Avant-Projet Détaillé","Alimentation Par Distance","Atténuation Par Découpage","Armoire de Protection Digitale"],0,"L'APD précise la solution retenue à l'APS."],
+    ["Quels sont les livrables typiques d'un APD ?",["Plans de tracé, schémas de raccordement, bilans optiques et métrés","Seulement une présentation commerciale","Seulement les factures","Les mesures OTDR finales"],0,"Ils permettent de chiffrer et d'exécuter les travaux."],
+    ["Qu'est-ce qu'un métré ?",["La quantité d'ouvrages et de matériels à prévoir","Un appareil de mesure","Un type de fibre","Un connecteur"],0,"Il sert de base au devis quantitatif."],
+    ["Que vérifie un bilan optique en APD ?",["Que la perte du cas le plus défavorable reste sous le budget de la classe optique","La couleur des fibres","Le nombre de poteaux","Le tarif de l'abonnement"],0,"On le calcule pour chaque liaison type ou critique."],
+    ["À quoi sert un plan de soudures ?",["Indiquer la correspondance fibre à fibre à chaque épissure","Indiquer les prix","Lister les clients","Planifier les congés"],0,"Il guide le monteur et facilite la maintenance."],
+    ["Pourquoi définir une convention de repérage (nommage) ?",["Pour identifier de façon unique câbles, boîtiers et fibres","Pour décorer les plans","Pour réduire la perte optique","Pour augmenter le débit"],0,"Elle évite les erreurs d'exploitation."],
+    ["Que vérifie le relevé terrain d'APD ?",["L'état et l'occupation des conduites et appuis existants","Les goûts des abonnés","Le prix du pain","La version du navigateur"],0,"Il valide la faisabilité du tracé choisi."],
+    ["Comment dimensionner le nombre de fibres d'un câble ?",["Logements desservis plus réserve pour croissance et maintenance","Une fibre par câble toujours","Au hasard","Selon la couleur du câble"],0,"La réserve évite de reposer un câble."],
+    ["Que suit l'APD dans le déroulement d'un projet ?",["La réalisation des travaux, puis le récolement","Une nouvelle APS","La résiliation","Rien"],0,"Le récolement documente le réseau réellement construit."]
+  ],
+  "Migration cuivre vers FTTH": [
+    ["Pourquoi moderniser un réseau en cuivre ?",["Le débit xDSL est limité et la maintenance coûte cher","Le cuivre n'a jamais de pannes","La fibre est moins rapide","Pour réduire les besoins en énergie à zéro"],0,"La fibre offre plus de débit et un réseau plus durable."],
+    ["De quoi dépend surtout le débit xDSL ?",["De la longueur de la ligne de cuivre","De la couleur du téléphone","Du nombre de prises","De la marque du routeur seulement"],0,"Plus la ligne est longue, plus le débit baisse."],
+    ["Quels sites cuivre peut-on réutiliser pour le FTTH ?",["Le central et certaines armoires, pour héberger NRO et SRO","Aucun","Seulement les câbles abandonnés","Seulement les poteaux"],0,"Local, énergie et climatisation existent déjà."],
+    ["Que permet de réutiliser la salle d'un ancien central cuivre ?",["Installer l'OLT avec énergie et climatisation existantes","Supprimer le besoin de fibre","Remplacer l'ONT","Éviter tous les tests"],0,"Il faut vérifier espace, charge électrique et refroidissement."],
+    ["Que se passe-t-il pendant la transition ?",["Cuivre et fibre coexistent jusqu'à la bascule des abonnés","Le cuivre est coupé le premier jour","La fibre n'est jamais testée","Les abonnés changent de logement"],0,"La continuité de service est prioritaire."],
+    ["Que désigne l'extinction du cuivre ?",["La mise hors service du cuivre après migration de tous les abonnés d'une zone","L'éclairage des armoires","Le recyclage des ONT","La coupure du Wi-Fi"],0,"Elle libère de l'espace et réduit les coûts d'exploitation."],
+    ["Que permet le retrait de câbles cuivre abandonnés ?",["Libérer de la place dans des conduites saturées","Augmenter la perte optique","Remplacer la fibre","Rien du tout"],0,"À faire avec les précautions de sécurité et d'environnement."],
+    ["Quelle différence entre taux de couverture et taux de raccordement ?",["Couverture : logements raccordables ; raccordement : abonnés réellement connectés","Aucune","Couverture : prix ; raccordement : débit","Couverture : couleur ; raccordement : poids"],0,"Un logement couvert n'est pas forcément abonné."],
+    ["Que faire avant de désactiver la ligne cuivre d'un abonné ?",["Tester le service fibre et obtenir la validation de l'abonné","Rien","Couper puis tester","Changer son numéro"],0,"Cela évite toute coupure de service."],
+    ["Pourquoi informer les abonnés avant la migration ?",["Annoncer le calendrier et obtenir l'accès au logement","Pour augmenter la perte optique","Pour éviter de mesurer","Ce n'est jamais utile"],0,"L'accès au logement conditionne le raccordement."]
   ]
 };

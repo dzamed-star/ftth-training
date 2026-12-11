@@ -102,7 +102,7 @@ function ouvrir(page) {
 const accueil = () => ouvrir("accueil");
 
 // Tuiles des thèmes et choix du nombre de questions
-const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉", "⚡", "📦"];
+const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉", "⚡", "📦", "📝", "📐", "🔄"];
 let theme = "tous";
 
 function dessinerChoix() {
@@ -224,6 +224,86 @@ function calculer() {
     { pertes: pertes.toFixed(2), total: total.toFixed(2), reste: Math.abs(reste).toFixed(2) });
 }
 
+// Note de calcul quantitatif des fibres (uplink, transport, D1, D2)
+const CAPACITES = [12, 24, 48, 72, 96, 144, 288];
+const capacite = n => n <= 0 ? "-" : n <= 288 ? `${CAPACITES.find(c => c >= n)}F` : `${Math.ceil(n / 288)} × 288F`;
+
+function calcQuant() {
+  const v = id => Math.max(0, Number($(id).value) || 0);
+  const reserve = 1 + v("q-spare") / 100;
+  const homes = Math.ceil(v("q-homes")), n1 = Number($("q-n1").value), n2 = Number($("q-n2").value);
+  const pon = Math.ceil(homes / (n1 * n2));
+  const olt = Math.ceil(pon / Math.max(1, v("q-ports")));
+  const upl = Math.ceil(olt * v("q-upl") * 2 * reserve);
+  const tr = Math.ceil(pon * Number($("q-prot").value) * reserve);
+  const d1 = Math.ceil(pon * n1 * reserve);
+  const cablesD2 = Math.ceil(homes / Math.min(12, Math.max(1, v("p-d2use"))));
+  const d2 = cablesD2 * 12;
+  const fkm = [[tr, "q-lt"], [d1, "q-l1"], [d2, "q-l2"]].map(([f, l]) => f * v(l));
+  const ligne = (...cases) => { const tr = document.createElement("tr"); cases.forEach(c => tr.append(creer("td", String(c)))); return tr; };
+  const entete = document.createElement("tr");
+  [t("r_seg"), t("r_fib"), t("r_cap"), t("r_fkm")].forEach(x => entete.append(creer("th", x)));
+  $("q-table").replaceChildren(entete,
+    ligne(t("r_pon"), pon, "", ""), ligne(t("r_olt"), olt, "", ""),
+    ligne(t("r_sp1"), pon, "", ""), ligne(t("r_sp2"), n2 > 1 ? pon * n1 : 0, "", ""),
+    ligne(t("r_upl"), upl, capacite(upl), "-"),
+    ligne(t("r_tr"), tr, capacite(tr), fkm[0].toFixed(1)),
+    ligne(t("r_d1"), d1, capacite(d1), fkm[1].toFixed(1)),
+    ligne(t("r_d2"), d2, `12F × ${cablesD2}`, fkm[2].toFixed(1)),
+    ligne(t("r_tot"), "", "", fkm.reduce((a, b) => a + b, 0).toFixed(1)));
+}
+
+function calcPassifs() {
+  const v = id => Math.max(0, Number($(id).value) || 0);
+  const reserve = 1 + v("q-spare") / 100;
+  const homes = Math.ceil(v("q-homes")), n1 = Number($("q-n1").value), n2 = Number($("q-n2").value);
+  const pon = Math.ceil(homes / (n1 * n2));
+  const olt = Math.ceil(pon / Math.max(1, v("q-ports")));
+  const upl = Math.ceil(olt * v("q-upl") * 2 * reserve);
+  const tr = Math.ceil(pon * Number($("q-prot").value) * reserve);
+  const d1 = Math.ceil(pon * n1 * reserve);
+  const plusPetit = (gamme, n) => gamme.find(c => c >= n) ?? gamme[gamme.length - 1];
+  const nbSro = Math.ceil(homes / Math.max(1, v("p-sro")));
+  const chargeSro = Math.ceil((tr + d1) / nbSro);
+  const gSro = [48, 144, 288], typeSro = plusPetit(gSro, chargeSro), totalSro = nbSro * Math.ceil(chargeSro / 288);
+  const parPbo = n2 > 1 ? n2 : Math.min(16, Math.max(1, v("p-pbo")));
+  const typePbo = parPbo <= 8 ? 8 : 16;
+  const pbo = n2 > 1 ? pon * n1 : Math.ceil(homes / parPbo);
+  const odf = tr + upl;
+  const pig = odf + (tr + d1) + homes;
+  const soud = odf + (tr + d1) + (d1 + homes) + homes;
+  const bobine = Math.max(0.1, v("p-drum"));
+  const gBpe = [24, 36, 48, 72], gCab = [24, 36, 72];
+  const pointsT = Math.max(0, Math.ceil(v("q-lt") / bobine) - 1) * (Number($("q-prot").value) === 2 ? 2 : 1);
+  const pointsD = nbSro * Math.max(0, Math.ceil(v("q-l1") / bobine) - 1);
+  const fibD = Math.ceil(d1 / nbSro);
+  const ligne = (a, b, c = "") => { const r = document.createElement("tr"); r.append(creer("td", a), creer("td", String(b)), creer("td", String(c))); return r; };
+  // Câbles en conduite : autant de 72 FO que nécessaire, plus un câble 24/36/72 pour le reste
+  const cables = (nom, fibres, nb, km) => {
+    const n72 = Math.floor(fibres / 72), reste = fibres - n72 * 72, lots = [];
+    if (n72 > 0) lots.push([72, n72 * nb]);
+    if (reste > 0) lots.push([plusPetit(gCab, reste), nb]);
+    return lots.map(([type, n]) => ligne(`${nom} ${type}FO, ${t("p_cond")}`, n, (n * km).toFixed(1)));
+  };
+  const boitiers = (nom, points, fibres) => {
+    const total = points * Math.ceil(fibres / 72);
+    return total > 0 ? [ligne(`${nom} ${plusPetit(gBpe, fibres)}FO, ${t("p_ch")}`, total)] : [];
+  };
+  const cablesD2 = Math.ceil(homes / Math.min(12, Math.max(1, v("p-d2use")))), surFacade = Math.round(cablesD2 * Math.min(100, v("p-facade")) / 100);
+  const kmD2 = v("q-l2");
+  const entete = document.createElement("tr");
+  [t("p_item"), t("p_qty"), t("p_km")].forEach(x => entete.append(creer("th", x)));
+  $("p-table").replaceChildren(entete,
+    ligne(t("r_sp1"), pon), ligne(t("r_sp2"), n2 > 1 ? pon * n1 : 0),
+    ligne(`${t("p_sro_r")} ${typeSro}FO`, totalSro), ligne(`${t("p_pbo_r")} ${typePbo}`, pbo), ligne(t("p_pto_r"), homes),
+    ligne(t("p_odf"), odf), ligne(t("p_cord"), pon + olt * v("q-upl")), ligne(t("p_pig"), pig),
+    ligne(t("p_spl"), soud), ligne(t("p_tray"), Math.ceil(soud / 12)),
+    ...cables(t("p_cab_t"), tr, 1, v("q-lt")), ...cables(t("p_cab_d1"), fibD, nbSro, v("q-l1")),
+    ...[[surFacade, "p_fa"], [cablesD2 - surFacade, "p_po"]].filter(([n]) => n > 0)
+      .map(([n, lieu]) => ligne(`${t("p_cab_d2")} 12FO, ${t(lieu)}`, n, (n * kmD2).toFixed(1))),
+    ...boitiers(t("p_bt"), pointsT, tr), ...boitiers(t("p_bd"), pointsD, fibD));
+}
+
 function changerLangue(code) {
   langue = TEXTES[code] ? code : "en";
   $("langue").value = langue;
@@ -237,6 +317,8 @@ function changerLangue(code) {
   dessinerFiches("materiel", MATERIEL);
   ["c-s1", "c-s2"].forEach(id => $(id).options[0].text = t("aucun"));
   calculer();
+  calcQuant();
+  calcPassifs();
   majBoutonSombre();
   $("btn-info").setAttribute("aria-label", t("concepteur"));
   accueil(); // changer de langue ramène à l'accueil
@@ -264,6 +346,11 @@ systemeSombre.addEventListener("change", majBoutonSombre);
 ["c-s1", "c-s2"].forEach(id => Object.keys(COUPLEURS).forEach(c => $(id).append(new Option(c))));
 $("c-s1").value = "1:4";
 $("c-s2").value = "1:8";
+[1, 2, 4, 8, 16, 32].forEach(n => $("q-n1").append(new Option(`1:${n}`, n)));
+[1, 2, 4, 8, 16].forEach(n => $("q-n2").append(new Option(`1:${n}`, n)));
+$("q-n1").value = 4; $("q-n2").value = 8;
+["q-homes", "q-spare", "q-n1", "q-n2", "q-ports", "q-upl", "q-lt", "q-l1", "q-l2", "q-prot"].concat(["p-sro", "p-pbo", "p-drum", "p-facade", "p-d2use"]).forEach(id => $(id).oninput = () => { calcQuant(); calcPassifs(); });
+$("btn-print").onclick = () => window.print();
 ["c-km", "c-soud", "c-conn", "c-s1", "c-s2"].forEach(id => $(id).oninput = calculer);
 $("btn-train").onclick = () => demarrer(false);
 $("btn-exam").onclick = () => demarrer(true);

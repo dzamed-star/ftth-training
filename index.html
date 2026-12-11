@@ -39,6 +39,40 @@
     </section>
 
     <section id="outil" class="cache">
+      <div id="quant">
+        <h2 data-t="q_donnees"></h2>
+        <div class="card grille">
+          <label><span data-t="q_homes"></span><input id="q-homes" type="number" inputmode="numeric" value="1000" min="1"></label>
+          <label><span data-t="q_spare"></span><input id="q-spare" type="number" inputmode="numeric" value="10" min="0" max="100"></label>
+          <label><span data-t="q_n1"></span><select id="q-n1"></select></label>
+          <label><span data-t="q_n2"></span><select id="q-n2"></select></label>
+          <label><span data-t="q_ports"></span><input id="q-ports" type="number" inputmode="numeric" value="16" min="1"></label>
+          <label><span data-t="q_upl"></span><input id="q-upl" type="number" inputmode="numeric" value="2" min="1"></label>
+          <label><span data-t="q_lt"></span><input id="q-lt" type="number" inputmode="decimal" value="8" min="0" step="0.1"></label>
+          <label><span data-t="q_l1"></span><input id="q-l1" type="number" inputmode="decimal" value="1.5" min="0" step="0.1"></label>
+          <label><span data-t="q_l2"></span><input id="q-l2" type="number" inputmode="decimal" value="0.15" min="0" step="0.01"></label>
+          <label><span data-t="q_prot"></span><select id="q-prot"><option value="1" data-t="non"></option><option value="2" data-t="oui"></option></select></label>
+          <label><span data-t="p_d2use"></span><input id="p-d2use" type="number" inputmode="numeric" value="9" min="1" max="12"></label>
+        </div>
+
+        <h2 data-t="p_titre"></h2>
+        <div class="card grille">
+          <label><span data-t="p_sro"></span><input id="p-sro" type="number" inputmode="numeric" value="300" min="1"></label>
+          <label><span data-t="p_pbo"></span><input id="p-pbo" type="number" inputmode="numeric" value="8" min="1"></label>
+          <label><span data-t="p_drum"></span><input id="p-drum" type="number" inputmode="decimal" value="2" min="0.1" step="0.1"></label>
+          <label><span data-t="p_facade"></span><input id="p-facade" type="number" inputmode="numeric" value="50" min="0" max="100"></label>
+        </div>
+        <div class="card"><table id="p-table"></table></div>
+        <p class="info" data-t="p_formules"></p>
+        <p class="info" data-t="p_formules2"></p>
+
+        <h2 data-t="q_titre"></h2>
+        <div class="card"><table id="q-table"></table></div>
+        <p class="info" data-t="q_formules"></p>
+        <button id="btn-print" class="secondaire" data-t="q_print"></button>
+      </div>
+
+      <h2 class="titre-bilan" data-t="b_titre"></h2>
       <div class="card resultat"><p id="resultat-bilan"></p></div>
       <div class="card grille">
         <label><span data-t="km"></span><input id="c-km" type="number" inputmode="decimal" value="5" min="0" step="0.1"></label>
@@ -86,7 +120,7 @@
     <button data-page="accueil"><b>🎓</b><span data-t="o_train"></span></button>
     <button data-page="fibres"><b>🧵</b><span data-t="o_fibres"></span></button>
     <button data-page="materiel"><b>📦</b><span data-t="o_materiel"></span></button>
-    <button data-page="outil"><b>🧮</b><span data-t="o_calc"></span></button>
+    <button data-page="outil"><b>🧪</b><span data-t="o_calc"></span></button>
     <button data-page="progres"><b>📊</b><span data-t="o_progres"></span></button>
   </nav>
   <dialog id="info">

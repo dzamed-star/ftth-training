@@ -4,19 +4,27 @@ A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HT
 
 **Languages:** English (default), العربية, Français
 
+## Try it
+
+**https://dzamed-star.github.io/ftth-training/**
+
+<img src="qr-ftth-training.png" alt="QR code to open FTTH Training" width="300">
+
 ## Author
 
 **M. ABDELHAKEM Mohammed**, Head of the Access Network Design & Planning Department
 
 ## Features
 
-- 150 questions in 8 topics, with explanations
+- 179 questions in 11 topics, including APS / APD studies and copper-to-FTTH migration, with explanations
 - Practice mode (instant correction) and timed exam
 - Review of your mistakes
 - Illustrated guide to fiber types, cables and connectors
 - Selection criteria for active and passive equipment, with illustrations
 - Light / dark mode button
 - Optical power budget calculator
+- SRO (48/144/288 FO), PBO (8/16), cables (transport and D1 in duct 24/36/72 FO, D2 12 FO on facade or pole) and splice closure (24/36/48/72 FO) selection
+- Quantity calculation notes for fibers (uplink, transport, D1, D2) and passive equipment, printable as PDF
 - Installable on a phone and usable offline (PWA)
 - Progress saved in the browser, dark mode button
 
@@ -66,10 +74,10 @@ MIT, see `LICENSE`.
 
 ## بالعربية
 
-تطبيق للتدرب على نشر شبكة FTTH: بنك من 150 سؤالاً، وامتحان موقّت، ودليل أنواع الألياف، ومعايير اختيار التجهيزات، وحاسبة الميزانية البصرية. افتح الملف `index.html`.
+تطبيق للتدرب على نشر شبكة FTTH: بنك من 179 سؤالاً، وامتحان موقّت، ودليل أنواع الألياف، ومعايير اختيار التجهيزات، وحاسبة الميزانية البصرية. افتح الملف `index.html`.
 
 </div>
 
 ## En français
 
-Application d'entraînement au déploiement FTTH : 150 questions, examen chronométré, guide des fibres, critères de choix du matériel et calculateur de bilan optique.
+Application d'entraînement au déploiement FTTH : 179 questions, examen chronométré, guide des fibres, critères de choix du matériel et calculateur de bilan optique.

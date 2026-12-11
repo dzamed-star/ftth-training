@@ -165,5 +165,40 @@ BANQUES.en = {
     ["What is the PTO in French FTTH?",["Optical wall outlet","OLT transmission station","Total optical loss","Fiber pulling grip"],0,"It is the outlet installed in the home."],
     ["What does pre-connectorized cable bring?",["Fewer splices and faster installation","Zero loss","Electrical power","Double bit rate"],0,"The trade-off is planning cable lengths."],
     ["Which criterion applies to all outdoor passive gear?",["UV, water and temperature resistance","Bluetooth support","Touch screen","Battery life"],0,"Passive gear must last years outdoors."]
+  ],
+  "APS: preliminary study": [
+    ["What does APS stand for?",["Preliminary design (Avant-Projet Sommaire)","Public tender call","Standard loss analysis","Power protection cabinet"],0,"The APS sets the project outline: scope, architecture, estimated cost."],
+    ["What is the main deliverable of an APS?",["Target architecture, scope and budget estimate","Dimensioned execution drawings","Acceptance report","As-built drawings"],0,"The APS supports the feasibility and budget decision."],
+    ["Which data to collect first for a copper zone to modernize?",["Number of homes and lines per served area","Cabinet color","Customers' phone models","ONT brand"],0,"It drives the sizing of the whole network."],
+    ["Why reuse existing ducts?",["Civil works are the largest cost: it cuts cost and time","To raise bit rate","To remove the power budget","Because it is always mandatory"],0,"Provided their condition and occupancy are checked."],
+    ["What accuracy is expected from an APS estimate?",["Order of magnitude, less precise than APD","Exact to the cent","No estimate is made","Identical to the final invoice"],0,"The estimate is refined in the APD with quantities."],
+    ["What is set in the APS about splitting?",["The principle (ratio, one or two stages) and concentration areas","The exact location of each fiber","Splitter color","ONT passwords"],0,"Precise details come later, in the APD."],
+    ["How is the study area usually divided?",["By service areas tied to a central office, then split into cabinet areas","Randomly","By cable color","By equipment brand"],0,"A clear split allows phased works."],
+    ["Which indicator influences FTTH business case?",["Estimated take rate","Logo color","Report page count","Project name length"],0,"The higher it is, the lower the cost per subscriber."],
+    ["Which risks to identify from the APS?",["Saturated ducts, permits, building access","Only next month's weather","Wallpaper choice","No risk"],0,"Early identification prevents cost and delay overruns."],
+    ["What allows moving from APS to APD?",["Client approval of the APS","End of works","Invoicing","Commissioning"],0,"The APD only starts with an approved scope."]
+  ],
+  "APD: detailed design": [
+    ["What does APD stand for?",["Detailed design (Avant-Projet Détaillé)","Power over distance","Attenuation by splitting","Digital protection cabinet"],0,"The APD details the solution chosen in the APS."],
+    ["Typical APD deliverables?",["Route drawings, connection diagrams, power budgets and quantities","A sales presentation only","Invoices only","Final OTDR measurements"],0,"They allow costing and execution of the works."],
+    ["What is a bill of quantities?",["The quantity of works and materials required","A measuring instrument","A fiber type","A connector"],0,"It is the basis for the cost estimate."],
+    ["What does an APD power budget check?",["That worst-case loss stays below the optical class budget","Fiber colors","Number of poles","Subscription price"],0,"It is computed for each typical or critical link."],
+    ["What is a splice plan for?",["Showing fiber-to-fiber correspondence at each splice","Showing prices","Listing customers","Planning holidays"],0,"It guides the technician and eases maintenance."],
+    ["Why define a naming convention?",["To uniquely identify cables, enclosures and fibers","To decorate drawings","To reduce optical loss","To raise bit rate"],0,"It prevents operating errors."],
+    ["What does the APD field survey verify?",["Condition and occupancy of existing ducts and poles","Subscribers' tastes","Bread price","Browser version"],0,"It validates the feasibility of the chosen route."],
+    ["How to size a cable's fiber count?",["Homes served plus spare for growth and maintenance","Always one fiber","Randomly","By cable color"],0,"Spare capacity avoids laying another cable."],
+    ["What follows the APD in a project?",["Execution of works, then as-built records","A new APS","Termination","Nothing"],0,"As-built records document the network actually built."]
+  ],
+  "Copper-to-FTTH migration": [
+    ["Why modernize a copper network?",["xDSL speed is limited and maintenance is costly","Copper never fails","Fiber is slower","To cut energy needs to zero"],0,"Fiber offers higher speeds and a more durable network."],
+    ["What does xDSL speed mainly depend on?",["Copper line length","Phone color","Number of sockets","Router brand only"],0,"The longer the line, the lower the speed."],
+    ["Which copper sites can be reused for FTTH?",["The exchange and some cabinets, to host central office and cabinet nodes","None","Only abandoned cables","Only poles"],0,"Space, power and cooling already exist."],
+    ["What can an old copper exchange room be reused for?",["Installing the OLT with existing power and cooling","Removing the need for fiber","Replacing the ONT","Avoiding all tests"],0,"Space, electrical load and cooling must be checked."],
+    ["What happens during the transition?",["Copper and fiber coexist until subscribers are switched","Copper is cut on day one","Fiber is never tested","Subscribers move home"],0,"Service continuity is the priority."],
+    ["What is copper switch-off?",["Decommissioning copper after all subscribers of a zone are migrated","Lighting cabinets","Recycling ONTs","Turning off Wi-Fi"],0,"It frees space and cuts operating costs."],
+    ["What does removing abandoned copper cables allow?",["Freeing space in congested ducts","Raising optical loss","Replacing fiber","Nothing"],0,"To be done with safety and environmental precautions."],
+    ["Difference between coverage and take rate?",["Coverage: homes passed; take rate: homes actually connected","None","Coverage: price; take rate: speed","Coverage: color; take rate: weight"],0,"A covered home is not necessarily a subscriber."],
+    ["What to do before disabling a subscriber's copper line?",["Test the fiber service and get the subscriber's validation","Nothing","Cut then test","Change their number"],0,"This avoids any service interruption."],
+    ["Why inform subscribers before migration?",["To announce the schedule and get access to the home","To raise optical loss","To avoid measuring","It is never useful"],0,"Home access determines the connection."]
   ]
 };
