@@ -1,6 +1,7 @@
 // Textes de l'interface. Les {mots} sont remplacés par des valeurs.
 const TEXTES = {
   fr: {
+    concepteur: "Concepteur", fonction: "Chef Département Étude & Planification Réseau Accès", fermer: "Fermer",
     mode_sombre: "Mode sombre", mode_clair: "Mode clair",
     o_materiel: "Matériel",
     o_fibres: "Fibres",
@@ -18,6 +19,7 @@ const TEXTES = {
     parfait: "Sans faute, bravo !", accueil: "Retour à l'accueil", pied: "Projet open source — licence MIT"
   },
   en: {
+    concepteur: "Designed by", fonction: "Head of the Access Network Design & Planning Department", fermer: "Close",
     mode_sombre: "Dark mode", mode_clair: "Light mode",
     o_materiel: "Gear",
     o_fibres: "Fibers",
@@ -35,6 +37,7 @@ const TEXTES = {
     parfait: "Perfect score, well done!", accueil: "Back to home", pied: "Open source project — MIT license"
   },
   ar: {
+    concepteur: "المصمّم", fonction: "رئيس قسم دراسة وتخطيط شبكة النفاذ", fermer: "إغلاق",
     mode_sombre: "الوضع الداكن", mode_clair: "الوضع الفاتح",
     o_materiel: "العتاد",
     o_fibres: "الألياف",

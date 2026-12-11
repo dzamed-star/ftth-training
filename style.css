@@ -64,4 +64,16 @@ summary strong { font-size:1.05rem; color:var(--accent); }
 summary span { display:block; }
 details ul { margin:10px 0 0; padding-inline-start:20px; font-size:.9rem; }
 .photo { display:block; width:100%; height:auto; margin-top:10px; border-radius:12px; }
+dialog { width:min(340px, calc(100% - 32px)); padding:0; border:1px solid var(--bord); border-radius:20px; background:var(--carte); color:var(--texte); text-align:center; }
+dialog::backdrop { background:#0009; }
+dialog > * { margin-inline:20px; }
+dialog form { margin-bottom:20px; }
+dialog h2 { font-size:1.2rem; margin-block:4px; }
+dialog p.info { margin-block:8px 0; }
+.avatar { width:72px; height:72px; margin:20px auto 0; display:grid; place-items:center; border-radius:50%; background:#0b6bcb; font-size:2.2rem; }
+@media (max-width:400px) {
+  .barre { gap:8px; padding-inline:12px; }
+  .barre h1 { font-size:1.05rem; }
+  .barre p { display:none; }
+}
 .cache { display:none !important; }

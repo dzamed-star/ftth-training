@@ -4,6 +4,10 @@ A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HT
 
 **Languages:** English (default), العربية, Français
 
+## Author
+
+**M. ABDELHAKEM Mohammed**, Head of the Access Network Design & Planning Department
+
 ## Features
 
 - 150 questions in 8 topics, with explanations

@@ -238,6 +238,7 @@ function changerLangue(code) {
   ["c-s1", "c-s2"].forEach(id => $(id).options[0].text = t("aucun"));
   calculer();
   majBoutonSombre();
+  $("btn-info").setAttribute("aria-label", t("concepteur"));
   accueil(); // changer de langue ramène à l'accueil
 }
 
@@ -271,6 +272,9 @@ $("btn-suivant").onclick = suivant;
 $("btn-quitter").onclick = accueil;
 $("btn-accueil").onclick = accueil;
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
+$("btn-info").onclick = () => $("info").showModal();
+// Un toucher en dehors de la fiche la ferme
+$("info").onclick = e => { if (e.target === $("info")) $("info").close(); };
 $("langue").onchange = e => { ecrire("langue-choisie", e.target.value); changerLangue(e.target.value); };
 changerLangue(lire("langue-choisie", "en"));
 

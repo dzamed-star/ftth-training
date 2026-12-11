@@ -17,6 +17,7 @@
   <header class="barre">
     <div><h1>FTTH Training</h1><p data-t="slogan"></p></div>
     <div class="actions">
+    <button id="btn-info" type="button">ℹ️</button>
     <button id="btn-sombre" type="button">🌙</button>
     <select id="langue" aria-label="Language">
       <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option>
@@ -88,6 +89,14 @@
     <button data-page="outil"><b>🧮</b><span data-t="o_calc"></span></button>
     <button data-page="progres"><b>📊</b><span data-t="o_progres"></span></button>
   </nav>
+  <dialog id="info">
+    <div class="avatar">👤</div>
+    <p class="info" data-t="concepteur"></p>
+    <h2 dir="ltr">M. ABDELHAKEM Mohammed</h2>
+    <p data-t="fonction"></p>
+    <form method="dialog"><button data-t="fermer"></button></form>
+  </dialog>
+
   <script src="questions.js"></script>
   <script src="questions.en.js"></script>
   <script src="questions.ar.js"></script>
