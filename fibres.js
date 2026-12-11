@@ -16,6 +16,13 @@ const FIBRES = {
       ["Souterrain", "En conduite ou en chambre", ["Résistant à l'humidité", "Protection anti-rongeurs selon le site"]],
       ["Aérien", "Sur poteaux", ["Types courants : ADSS (tout diélectrique) ou en « 8 » avec porteur", "Résistant aux UV, au vent et à la traction"]],
       ["Façade et intérieur", "Raccordement des immeubles et logements", ["Gaine LSZH à l'intérieur (peu de fumée, sans halogène)", "Fibre G.657 recommandée"]]
+    ]],
+    ["Connecteurs", [
+      ["SC/APC", "Le plus courant chez l'abonné en FTTH", ["Couleur verte", "Férule 2,5 mm polie à 8°", "Très faible réflexion", "Ne jamais accoupler avec un UPC"]],
+      ["SC/UPC", "Face polie droite", ["Couleur bleue", "Férule 2,5 mm", "Fréquent sur les équipements et les anciens réseaux"]],
+      ["LC", "Petit format", ["Férule 1,25 mm", "Fréquent sur les modules SFP des équipements", "Souvent en duplex"]],
+      ["FC", "Fixation à vis", ["Férule 2,5 mm", "Bonne tenue aux vibrations", "Fréquent sur les appareils de mesure"]],
+      ["ST", "Fixation à baïonnette", ["Férule 2,5 mm", "Surtout sur d'anciens réseaux multimodes"]]
     ]]
   ],
   en: [
@@ -34,6 +41,13 @@ const FIBRES = {
       ["Underground", "In ducts or manholes", ["Moisture resistant", "Rodent protection depending on the site"]],
       ["Aerial", "On poles", ["Common types: ADSS (all-dielectric) or figure-8 with messenger", "Resists UV, wind and tension"]],
       ["Facade and indoor", "Connecting buildings and homes", ["LSZH jacket indoors (low smoke, zero halogen)", "G.657 fiber recommended"]]
+    ]],
+    ["Connectors", [
+      ["SC/APC", "The most common at FTTH subscribers", ["Green", "2.5 mm ferrule polished at 8°", "Very low reflection", "Never mate with a UPC"]],
+      ["SC/UPC", "Flat polished face", ["Blue", "2.5 mm ferrule", "Common on equipment and older networks"]],
+      ["LC", "Small form factor", ["1.25 mm ferrule", "Common on equipment SFP modules", "Often duplex"]],
+      ["FC", "Screw fastening", ["2.5 mm ferrule", "Good vibration resistance", "Common on test instruments"]],
+      ["ST", "Bayonet fastening", ["2.5 mm ferrule", "Mostly on older multimode networks"]]
     ]]
   ],
   ar: [
@@ -52,6 +66,13 @@ const FIBRES = {
       ["تحت الأرض", "داخل القنوات أو غرف التفتيش", ["مقاوم للرطوبة", "حماية من القوارض حسب الموقع"]],
       ["هوائي", "على الأعمدة", ["الأنواع الشائعة: ADSS (بدون معادن) أو شكل 8 مع حامل", "مقاوم للأشعة فوق البنفسجية والرياح والشد"]],
       ["الواجهات والداخل", "ربط العمارات والمساكن", ["غلاف LSZH في الداخل (دخان قليل وخالٍ من الهالوجين)", "يُنصح بليفة G.657"]]
+    ]],
+    ["الموصلات", [
+      ["SC/APC", "الأكثر شيوعاً عند مشتركي FTTH", ["لونه أخضر", "حلقة 2.5 مم مصقولة بزاوية 8°", "انعكاس ضعيف جداً", "لا يوصل أبداً بموصل UPC"]],
+      ["SC/UPC", "سطح مصقول مستوٍ", ["لونه أزرق", "حلقة 2.5 مم", "شائع في التجهيزات والشبكات القديمة"]],
+      ["LC", "حجم صغير", ["حلقة 1.25 مم", "شائع في وحدات SFP بالتجهيزات", "غالباً مزدوج"]],
+      ["FC", "تثبيت بالبرغي", ["حلقة 2.5 مم", "مقاومة جيدة للاهتزاز", "شائع في أجهزة القياس"]],
+      ["ST", "تثبيت بنظام الحربة (Bayonet)", ["حلقة 2.5 مم", "خاصة في الشبكات متعددة الأنماط القديمة"]]
     ]]
   ]
 };

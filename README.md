@@ -1,62 +1,71 @@
 # FTTH Training
 
-**EN:** FTTH deployment training app with a 48-question bank, timed exam and power budget calculator. Open `index.html`.
+A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HTML, CSS and JavaScript, no installation or build step.
 
-**AR:** تطبيق للتدرب على نشر شبكة FTTH: بنك من 48 سؤالاً وامتحان موقّت وحاسبة الميزانية البصرية. افتح الملف `index.html`.
+**Languages:** English (default), العربية, Français
 
-Application web d'entraînement au déploiement FTTH. HTML, CSS et JavaScript purs, sans installation.
+## Features
 
-## Fonctionnalités
+- 150 questions in 8 topics, with explanations
+- Practice mode (instant correction) and timed exam
+- Review of your mistakes
+- Illustrated guide to fiber types, cables and connectors
+- Selection criteria for active and passive equipment, with illustrations
+- Light / dark mode button
+- Optical power budget calculator
+- Installable on a phone and usable offline (PWA)
+- Progress saved in the browser, dark mode button
 
-- 48 questions réparties en 6 thèmes, avec explications
-- Mode entraînement (correction immédiate)
-- Mode examen chronométré
-- Révision des erreurs
-- Calculateur de bilan optique
-- Rubrique « Fibres » : monomode, multimode et types de câbles
-- Progression enregistrée dans le navigateur
-- Mode sombre automatique
-- Aspect d'application mobile, installable et utilisable hors ligne (PWA)
-- Français, English, العربية (affichage de droite à gauche)
+## Run
 
-## Lancer l'application
+Put all files in the same folder and open `index.html` in a browser.
 
-Téléchargez tous les fichiers dans un même dossier, puis ouvrez `index.html` dans un navigateur.
+## Publish with GitHub Pages
 
-## Mettre en ligne avec GitHub Pages
+1. Create a **public** repository (for example `ftth-training`).
+2. **Add file → Upload files**, add all files, then **Commit changes**.
+3. **Settings → Pages → Source: Deploy from a branch**, choose `main` and `/ (root)`, then **Save**.
+4. After a few minutes: `https://YOUR-NAME.github.io/ftth-training/`
 
-1. Créez un dépôt **public** (par exemple `ftth-training`).
-2. **Add file → Upload files**, ajoutez tous les fichiers, puis **Commit changes**.
-3. **Settings → Pages → Source : Deploy from a branch**, choisissez `main` et `/ (root)`, puis **Save**.
-4. Après quelques minutes : `https://VOTRE-NOM.github.io/ftth-training/`
+## Install on a phone
 
-## Installer sur un téléphone
+Open the published address on the phone:
 
-Après publication sur GitHub Pages, ouvrez l'adresse sur le téléphone :
+- **Android (Chrome):** menu ⋮ → "Install app" or "Add to Home screen"
+- **iPhone (Safari):** Share → "Add to Home Screen"
 
-- **Android (Chrome)** : menu ⋮ → « Installer l'application » ou « Ajouter à l'écran d'accueil »
-- **iPhone (Safari)** : bouton Partager → « Sur l'écran d'accueil »
+## Add a question
 
-## Ajouter une question
-
-Dans `questions.js`, ajoutez une ligne dans un thème :
+Add a line inside a topic in `questions.en.js`:
 
 ```js
-["Ma question ?", ["Bonne réponse", "Faux 1", "Faux 2", "Faux 3"], 0, "Explication."],
+["My question?", ["Right answer", "Wrong 1", "Wrong 2", "Wrong 3"], 0, "Explanation."],
 ```
 
-Ajoutez la question à la même position dans `questions.en.js` et `questions.ar.js`.
+Add the translation at the same position in `questions.ar.js` and `questions.js` (French). Separate lines with commas. The number is the position of the right answer (0 = first). Choices are shuffled on screen.
 
-Séparez les lignes par des virgules. Le chiffre indique la position de la bonne réponse (0 = la première). Les choix sont mélangés à l'affichage.
+## Use your own photos
 
-## Idées d'évolution
+Add a `.jpg` with the same name as an illustration (for example `olt.jpg`, `pbo.jpg`, `sc_apc.jpg`) next to `index.html`; it replaces the drawing. Use only photos you took yourself or whose license allows publication.
 
-- [ ] Questions avec images (traces OTDR, boîtiers)
+## Disclaimer
 
-## Avertissement
+Educational content. Values are indicative: follow the standards and your operator's specifications.
 
-Contenu pédagogique. Les valeurs sont indicatives : appliquez les normes et le cahier des charges de votre opérateur.
+## License
 
-## Licence
+MIT, see `LICENSE`.
 
-MIT, voir `LICENSE`.
+---
+
+<div dir="rtl">
+
+## بالعربية
+
+تطبيق للتدرب على نشر شبكة FTTH: بنك من 150 سؤالاً، وامتحان موقّت، ودليل أنواع الألياف، ومعايير اختيار التجهيزات، وحاسبة الميزانية البصرية. افتح الملف `index.html`.
+
+</div>
+
+## En français
+
+Application d'entraînement au déploiement FTTH : 150 questions, examen chronométré, guide des fibres, critères de choix du matériel et calculateur de bilan optique.

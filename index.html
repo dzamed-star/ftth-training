@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,9 +16,12 @@
 <body>
   <header class="barre">
     <div><h1>FTTH Training</h1><p data-t="slogan"></p></div>
+    <div class="actions">
+    <button id="btn-sombre" type="button">🌙</button>
     <select id="langue" aria-label="Language">
-      <option value="fr">FR</option><option value="en">EN</option><option value="ar">ع</option>
+      <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option>
     </select>
+    </div>
   </header>
 
   <main>
@@ -27,7 +30,7 @@
       <div id="themes" class="tuiles"></div>
       <h2 data-t="nombre"></h2>
       <select id="nombre" class="cache">
-        <option>5</option><option selected>10</option><option>20</option><option value="999" data-t="toutes"></option>
+        <option>5</option><option selected>10</option><option>20</option><option>50</option><option value="999" data-t="toutes"></option>
       </select>
       <div id="segments"></div>
       <button id="btn-train" data-t="train"></button>
@@ -47,6 +50,8 @@
     </section>
 
     <section id="fibres" class="cache"></section>
+
+    <section id="materiel" class="cache"></section>
 
     <section id="progres" class="cache">
       <div class="card chiffre"><strong id="s-meilleur"></strong><span data-t="s_meilleur"></span></div>
@@ -79,6 +84,7 @@
   <nav id="onglets">
     <button data-page="accueil"><b>🎓</b><span data-t="o_train"></span></button>
     <button data-page="fibres"><b>🧵</b><span data-t="o_fibres"></span></button>
+    <button data-page="materiel"><b>📦</b><span data-t="o_materiel"></span></button>
     <button data-page="outil"><b>🧮</b><span data-t="o_calc"></span></button>
     <button data-page="progres"><b>📊</b><span data-t="o_progres"></span></button>
   </nav>
@@ -86,6 +92,7 @@
   <script src="questions.en.js"></script>
   <script src="questions.ar.js"></script>
   <script src="fibres.js"></script>
+  <script src="materiel.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>

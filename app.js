@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let langue = "fr", TOUTES = [], THEMES = [];
+let langue = "en", TOUTES = [], THEMES = [];
 
 const t = (cle, v = {}) => TEXTES[langue][cle].replace(/\{(\w+)\}/g, (_, k) => v[k]);
 
@@ -10,14 +10,32 @@ function ecrireTexte(element, texte) {
   element.dir = sens(texte);
 }
 
-// Rubrique Fibres : titres et fiches dépliables
-function dessinerFibres() {
-  $("fibres").replaceChildren(...FIBRES[langue].flatMap(([titre, fiches]) => [
+// Rubriques Fibres et Matériel : titres et fiches dépliables
+// Images des fiches : rubrique -> section -> fiche (null = pas d'image)
+const IMAGES = {
+  materiel: [["olt", "ont", "bng", "alimentation"], ["coupleur", "cable", "odf", "pbo", "connectique"]],
+  fibres: [["monomode"], ["multimode"], ["cable_souterrain", "cable_aerien", "cable_interieur"], ["sc_apc", "sc_upc", "lc", "fc", "st"]]
+};
+
+// Une photo nom.jpg placée à côté de index.html remplace l'illustration nom.svg
+function image(nom, texte) {
+  const img = document.createElement("img");
+  img.className = "photo";
+  img.alt = texte;
+  img.onerror = () => { img.onerror = null; img.src = `${nom}.svg`; };
+  img.src = `${nom}.jpg`;
+  return img;
+}
+
+function dessinerFiches(id, donnees) {
+  $(id).replaceChildren(...donnees[langue].flatMap(([titre, fiches], section) => [
     creer("h2", titre),
-    ...fiches.map(([nom, resume, details]) => {
+    ...fiches.map(([nom, resume, details], k) => {
       const fiche = creer("details", "", "card");
       const entete = creer("summary", "");
       entete.append(creer("strong", nom), creer("span", resume, "info"));
+      const photo = IMAGES[id][section]?.[k];
+      if (photo) entete.append(image(photo, nom));
       const liste = creer("ul", "");
       liste.append(...details.map(d => creer("li", d)));
       [fiche, entete, liste].forEach(e => e.removeAttribute("dir"));
@@ -54,7 +72,7 @@ function melanger(t) {
 }
 
 function afficher(id) {
-  ["accueil", "fibres", "outil", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
+  ["accueil", "fibres", "materiel", "outil", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
   $("onglets").classList.toggle("cache", id === "quiz" || id === "bilan");
   document.querySelectorAll("#onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === id));
   window.scrollTo(0, 0);
@@ -84,7 +102,7 @@ function ouvrir(page) {
 const accueil = () => ouvrir("accueil");
 
 // Tuiles des thèmes et choix du nombre de questions
-const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉"];
+const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉", "⚡", "📦"];
 let theme = "tous";
 
 function dessinerChoix() {
@@ -207,8 +225,7 @@ function calculer() {
 }
 
 function changerLangue(code) {
-  langue = TEXTES[code] ? code : "fr";
-  ecrire("langue", langue);
+  langue = TEXTES[code] ? code : "en";
   $("langue").value = langue;
   document.documentElement.lang = langue;
   document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
@@ -216,13 +233,33 @@ function changerLangue(code) {
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
 
   dessinerChoix();
-  dessinerFibres();
+  dessinerFiches("fibres", FIBRES);
+  dessinerFiches("materiel", MATERIEL);
   ["c-s1", "c-s2"].forEach(id => $(id).options[0].text = t("aucun"));
   calculer();
+  majBoutonSombre();
   accueil(); // changer de langue ramène à l'accueil
 }
 
+// Mode sombre
+const systemeSombre = window.matchMedia("(prefers-color-scheme: dark)");
+const estSombre = () => (document.documentElement.dataset.theme ?? (systemeSombre.matches ? "dark" : "light")) === "dark";
+
+function majBoutonSombre() {
+  $("btn-sombre").textContent = estSombre() ? "☀️" : "🌙";
+  $("btn-sombre").setAttribute("aria-label", t(estSombre() ? "mode_clair" : "mode_sombre"));
+}
+
 // Initialisation
+const choixMode = lire("mode", null);
+if (choixMode === "dark" || choixMode === "light") document.documentElement.dataset.theme = choixMode;
+$("btn-sombre").onclick = () => {
+  const mode = estSombre() ? "light" : "dark";
+  document.documentElement.dataset.theme = mode;
+  ecrire("mode", mode);
+  majBoutonSombre();
+};
+systemeSombre.addEventListener("change", majBoutonSombre);
 ["c-s1", "c-s2"].forEach(id => Object.keys(COUPLEURS).forEach(c => $(id).append(new Option(c))));
 $("c-s1").value = "1:4";
 $("c-s2").value = "1:8";
@@ -234,8 +271,8 @@ $("btn-suivant").onclick = suivant;
 $("btn-quitter").onclick = accueil;
 $("btn-accueil").onclick = accueil;
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
-$("langue").onchange = e => changerLangue(e.target.value);
-changerLangue(lire("langue", "fr"));
+$("langue").onchange = e => { ecrire("langue-choisie", e.target.value); changerLangue(e.target.value); };
+changerLangue(lire("langue-choisie", "en"));
 
 // Mode hors ligne (nécessite HTTPS, par exemple GitHub Pages)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

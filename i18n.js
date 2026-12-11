@@ -1,8 +1,10 @@
 // Textes de l'interface. Les {mots} sont remplacés par des valeurs.
 const TEXTES = {
   fr: {
+    mode_sombre: "Mode sombre", mode_clair: "Mode clair",
+    o_materiel: "Matériel",
     o_fibres: "Fibres",
-    o_train: "Entraînement", o_calc: "Calculateur", o_progres: "Progrès", s_meilleur: "Meilleur score en examen", s_revoir: "À revoir", s_total: "Questions",
+    o_train: "Quiz", o_calc: "Calcul", o_progres: "Progrès", s_meilleur: "Meilleur score en examen", s_revoir: "À revoir", s_total: "Questions",
     slogan: "S'entraîner au déploiement de la fibre optique", session: "Nouvelle session", theme: "Thème", tous: "Tous",
     nombre: "Nombre de questions", toutes: "Toutes", train: "Entraînement", exam: "Examen chronométré (30 s / question)",
     erreurs: "Revoir mes erreurs", stats: "{total} questions · meilleur score en examen : {meilleur} % · {revoir} à revoir",
@@ -16,8 +18,10 @@ const TEXTES = {
     parfait: "Sans faute, bravo !", accueil: "Retour à l'accueil", pied: "Projet open source — licence MIT"
   },
   en: {
+    mode_sombre: "Dark mode", mode_clair: "Light mode",
+    o_materiel: "Gear",
     o_fibres: "Fibers",
-    o_train: "Training", o_calc: "Calculator", o_progres: "Progress", s_meilleur: "Best exam score", s_revoir: "To review", s_total: "Questions",
+    o_train: "Quiz", o_calc: "Calc", o_progres: "Progress", s_meilleur: "Best exam score", s_revoir: "To review", s_total: "Questions",
     slogan: "Practice fiber optic deployment", session: "New session", theme: "Topic", tous: "All",
     nombre: "Number of questions", toutes: "All", train: "Practice", exam: "Timed exam (30 s / question)",
     erreurs: "Review my mistakes", stats: "{total} questions · best exam score: {meilleur}% · {revoir} to review",
@@ -31,6 +35,8 @@ const TEXTES = {
     parfait: "Perfect score, well done!", accueil: "Back to home", pied: "Open source project — MIT license"
   },
   ar: {
+    mode_sombre: "الوضع الداكن", mode_clair: "الوضع الفاتح",
+    o_materiel: "العتاد",
     o_fibres: "الألياف",
     o_train: "التدريب", o_calc: "الحاسبة", o_progres: "التقدّم", s_meilleur: "أفضل نتيجة في الامتحان", s_revoir: "للمراجعة", s_total: "الأسئلة",
     slogan: "تدرّب على نشر شبكة الألياف البصرية", session: "جلسة جديدة", theme: "الموضوع", tous: "الكل",

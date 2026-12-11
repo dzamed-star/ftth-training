@@ -1,6 +1,8 @@
 // Fonctionnement hors ligne : réseau d'abord, copie locale si pas de connexion.
-const CACHE = "ftth-v4";
-const FICHIERS = ["./", "index.html", "style.css", "app.js", "fibres.js", "i18n.js", "questions.js", "questions.en.js",
+const CACHE = "ftth-v9";
+const FICHIERS = ["./", "index.html", "style.css", "app.js", "fibres.js", "materiel.js", "olt.svg", "ont.svg", "bng.svg", "alimentation.svg",
+  "coupleur.svg", "cable.svg", "odf.svg", "pbo.svg", "connectique.svg", "monomode.svg", "multimode.svg", "cable_souterrain.svg", "cable_aerien.svg", "cable_interieur.svg", "sc_apc.svg", "sc_upc.svg", "lc.svg", "fc.svg", "st.svg", 
+  "i18n.js", "questions.js", "questions.en.js",
   "questions.ar.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
