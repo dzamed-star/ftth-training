@@ -200,5 +200,67 @@ BANQUES.en = {
     ["Difference between coverage and take rate?",["Coverage: homes passed; take rate: homes actually connected","None","Coverage: price; take rate: speed","Coverage: color; take rate: weight"],0,"A covered home is not necessarily a subscriber."],
     ["What to do before disabling a subscriber's copper line?",["Test the fiber service and get the subscriber's validation","Nothing","Cut then test","Change their number"],0,"This avoids any service interruption."],
     ["Why inform subscribers before migration?",["To announce the schedule and get access to the home","To raise optical loss","To avoid measuring","It is never useful"],0,"Home access determines the connection."]
+  ],
+  "Ducts and civil works (Canalisation)": [
+    ["Which material is most used for buried telecom ducts?",["HDPE (high-density polyethylene)","Bare steel","Unprotected cast iron","Unreinforced concrete without conduit"],0,"HDPE is flexible, corrosion-resistant and installed in long lengths."],
+    ["What is the role of a pulling chamber?",["Allow pulling, access and connection of cables","Power the OLT","Measure optical power","Store ONTs"],0,"Chambers punctuate the duct for pulling cables and housing splice closures."],
+    ["What is the purpose of the warning tape laid above the duct?",["Signal the duct's presence during future digging","Protect from lightning","Improve the optical signal","Replace the conduit"],0,"It alerts crews who dig there later."],
+    ["Before opening a trench, what must be done first?",["Check existing utility plans and obtain road permits","Dig first and look for utilities later","Lay the cable directly","Pour the concrete"],0,"This avoids damaging water, gas, power or telecom networks and respects the road authority."],
+    ["Why check an existing duct (cleaning, mandrel test) before pulling a cable?",["To confirm it is clear and usable","To increase optical loss","To change the cable color","To reduce the fiber count"],0,"A mandrel or brush confirms the duct can be used."],
+    ["What is pulling lubricant for?",["Reducing friction and pulling tension","Splicing fibers","Coloring the cable","Electrical insulation"],0,"It protects the cable, especially on long runs or with bends."],
+    ["What must never be exceeded when pulling a cable?",["The maximum pulling tension and bend radius set by the manufacturer","The cable color","The number of chambers","The wavelength"],0,"Exceeding these limits causes attenuation or fiber breaks."],
+    ["How should the trench be backfilled?",["In compacted layers, then surfaced to the road authority's requirements","In one pass without compaction","With unsorted rubble","Leave the trench open"],0,"Poor compaction causes road settlement."],
+    ["Why reuse existing ducts when possible?",["To cut the cost and duration of civil works","To increase optical loss","To avoid any testing","To remove chambers"],0,"Civil works are a large share of FTTH project cost."],
+    ["In the canalisation quote, how is the number of chambers computed?",["New trench length divided by chamber spacing, plus one","Number of subscribers times two","Number of splices divided by three","At random"],0,"Spacing depends on pulling tension and bends (around 250 m)."]
+  ],
+  "ODN works: copper to fiber": [
+    ["What does ODN stand for?",["Optical Distribution Network","Optical Data Node","Outdoor Digital Network","Optical Domain Number"],0,"The ODN is the passive optical distribution network between the OLT and the ONTs."],
+    ["When is the copper cable of a migrated subscriber removed?",["After service cutover and fiber validation","Before any fiber test","During splicing","Never, whatever the situation"],0,"Copper stays until the fiber service is validated."],
+    ["Which item belongs to ODN rather than canalisation?",["Cable and closure installation and splicing","Trenching","Backfill","Pulling chamber"],0,"Canalisation covers civil works; ODN covers the optical part."],
+    ["Which measurement validates a fiber link after splicing?",["OTDR trace and loss measurement","Copper resistance measurement","Copper continuity test","No measurement"],0,"Loss and events along the link are verified."],
+    ["What maximum loss is typically targeted for a fusion splice?",["About 0.1 dB or less","About 3 dB","About 10 dB","No limit"],0,"A good splice is around 0.1 dB."],
+    ["Why label cables, closures and fibers?",["To ease operation, maintenance and extensions","To increase loss","To replace measurements","To change the bit rate"],0,"Clear identification avoids patching errors."],
+    ["What does the as-built file contain?",["Plans matching what was built and test reports","Only the invoice","Photos of a neighbouring site","Nothing mandatory"],0,"It documents the network as actually built."],
+    ["What is a works quote based on?",["A bill of quantities multiplied by unit prices from the price schedule","A random estimate","The fiber count only","The cable color"],0,"Total = sum of quantities × unit prices, then VAT."],
+    ["Which safety precaution applies when working on fibers?",["Never look into the end of a fiber or an active connector","Look at the end to check it","Touch bare fibers","No precaution"],0,"The laser is invisible and harmful to the eye."],
+    ["Why keep spare fibers when replacing copper?",["For extensions, maintenance and network saturation","To increase loss","Because using them is forbidden","To change the wavelength"],0,"Spare strands serve future connections and repairs."]
+  ],
+  "Existing copper network audit": [
+    ["What is the main goal of auditing the existing copper network before the study?",["Know its condition, capacity and reusable infrastructure","Choose cable colors","Compute splice loss","Measure fiber throughput"],0,"The audit feeds the APS/APD: route, reusable civil works, subscribers to migrate."],
+    ["Which data should be collected during the audit?",["Plans, distribution frames, line and subscriber counts, lengths","Only the street name","Only invoices","Nothing, estimate randomly"],0,"A reliable base is needed to size the FTTH network."],
+    ["Why record the occupancy of ducts and chambers?",["To know whether new cables fit without new civil works","To increase optical loss","To remove chambers","To change the fiber type"],0,"Reusing ducts greatly reduces cost."],
+    ["What is checked in an existing chamber?",["Condition, water, congestion and access","Only the lid color","ONT throughput","Number of outlets"],0,"A flooded or full chamber complicates pulling and closures."],
+    ["Why check the condition of poles and facades?",["To confirm they can carry an extra aerial or facade cable","To measure light","To count subscribers","To configure the OLT"],0,"Mechanical load and permits condition aerial D2."],
+    ["Why distinguish active from inactive lines?",["Size for real subscribers and plan removal","To add fibers at random","To avoid migration","No interest"],0,"Inactive lines need no migration but can be removed."],
+    ["Why cross-check copper lines with the census of homes and premises?",["Estimate the homes to cover and the gaps","Compute the wavelength","Choose the connector","Set the VAT"],0,"A home without a copper line may still need FTTH coverage."],
+    ["What is geo-referencing (GIS) of survey data for?",["An exact map reusable for design and operations","Replace measurements","Color cables","Reduce loss"],0,"A GIS base eases studies and maintenance."],
+    ["How do you confirm an existing duct is reusable?",["Clear-passage test (mandrel, brush, probe)","Assume it is","Look at the lid","Measure optical loss"],0,"Obstructions are found before pulling is planned."],
+    ["What should be done with removed copper cables?",["Recover and recycle them according to regulations","Leave them in the street","Burn them","Bury them untracked"],0,"Copper has value and waste handling is regulated."]
+  ],
+  "Acceptance and quality of service": [
+    ["What is the purpose of acceptance testing after works?",["Check the network meets the power budget and expected quality","Increase subscribers","Replace the study","Remove measurements"],0,"Acceptance validates compliance before service."],
+    ["Which measurement shows the losses and events of a link?",["OTDR (reflectometry)","Multimeter","Copper cable tester","Temperature measurement"],0,"The OTDR locates splices, connectors and faults."],
+    ["Why measure at 1310 nm and 1550 nm?",["1550 nm reveals excessive bends better","To change the laser color","To reduce bit rate","No difference"],0,"Macro-bends mostly hurt longer wavelengths."],
+    ["Why use a bidirectional OTDR test?",["Average splice losses and avoid false gains","Double the bit rate","Remove the power measurement","Replace the power meter"],0,"An event can look like gain one way and loss the other."],
+    ["What is done before measuring on a connector?",["Inspect and clean the ferrule","Bend it","Dip it in water","Nothing"],0,"A dirty connector skews the result and degrades the link."],
+    ["Which measurement confirms the ONT receives a correct level?",["Received optical power at the ONT within its receive range","OLT temperature","Number of chambers","PTO color"],0,"For example, GPON class B+ reception should stay roughly between −8 and −27 dBm."],
+    ["Which QoS indicators are checked at the subscriber?",["Throughput, latency, jitter and packet loss","Cable color","Number of poles","Trench length"],0,"These reflect the subscriber's real experience."],
+    ["How can a live fiber be tested without disturbing subscribers?",["OTDR at 1625/1650 nm with a suitable filter","Switch off the OLT","Cut the fiber","No test possible"],0,"A dedicated wavelength avoids interfering with traffic."],
+    ["What does the acceptance report contain?",["Measurement results, any reservations and signatures","Only the date","Only photos","Nothing mandatory"],0,"It formalises acceptance and outstanding reservations."],
+    ["Why keep the acceptance measurements?",["As a baseline for future maintenance and troubleshooting","To increase loss","They are useless","To replace the OLT"],0,"Comparing a new trace to the baseline locates a fault."]
+  ],
+  "Audit and ISO certification": [
+    ["Which ISO standard sets requirements for a quality management system?",["ISO 9001","ISO 14001","ISO 45001","ISO 27001"],0,"ISO 9001 is the basis for an organisation's quality certification."],
+    ["Which standard covers information security management?",["ISO/IEC 27001","ISO 9001","ISO 14001","ISO 19011"],0,"Useful to protect customer data and network management systems."],
+    ["Which standard covers environmental management (waste, recycling of removed copper)?",["ISO 14001","ISO 9001","ISO 45001","ISO/IEC 11801"],0,"It governs control of the environmental impact of worksites."],
+    ["Which standard covers occupational health and safety (trenches, work at height, laser)?",["ISO 45001","ISO 9001","ISO 14001","ISO 27001"],0,"It aims to prevent work-related injury and illness."],
+    ["What is ISO 19011 for?",["Guidelines for auditing management systems","Measuring fiber loss","Choosing a connector","Computing VAT"],0,"It guides internal and external audits."],
+    ["Which standard covers testing of installed optical fiber cabling?",["ISO/IEC 14763-3","ISO 9001","ISO 14001","ISO 45001"],0,"It defines how to test and document optical links."],
+    ["Which standard describes generic cabling for premises (buildings)?",["ISO/IEC 11801","ISO 19011","ISO 27001","ISO 14001"],0,"It structures copper and optical cabling in premises."],
+    ["How is a finding raised during an audit classified?",["Nonconformity (major or minor) or observation","Bonus or penalty","Gain or loss","No classification"],0,"The severity decides the correction deadline."],
+    ["What evidence is gathered for a certification audit?",["Test reports, acceptance records, as-built plans and records","Only verbal statements","Only site photos","No evidence"],0,"Traceability relies on dated, verifiable records."],
+    ["What does the PDCA cycle stand for?",["Plan, Do, Check, Act","Place, Draw, Cut, Assemble","Plan, Decide, Close, Audit","Predict, Spend, Control, Archive"],0,"It is the principle of continual improvement."],
+    ["Who issues an organisation's ISO certificate?",["An independent certification body (ideally accredited)","The organisation itself","The fiber supplier","The subscriber"],0,"ISO publishes standards; it does not issue certificates itself."],
+    ["Why run an internal audit before the certification audit?",["To find and fix gaps in advance","To avoid documenting","To replace the external audit","To increase losses"],0,"It lets the organisation arrive ready for the external audit."]
   ]
 };

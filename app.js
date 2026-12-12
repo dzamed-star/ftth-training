@@ -72,9 +72,10 @@ function melanger(t) {
 }
 
 function afficher(id) {
-  ["accueil", "fibres", "materiel", "outil", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
+  ["accueil", "fibres", "materiel", "outil", "devis", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
   $("onglets").classList.toggle("cache", id === "quiz" || id === "bilan");
-  document.querySelectorAll("#onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === id));
+  document.querySelectorAll("#onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === (id === "devis" ? "outil" : id)));
+  document.querySelectorAll(".sous-onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === id));
   window.scrollTo(0, 0);
 }
 
@@ -102,7 +103,7 @@ function ouvrir(page) {
 const accueil = () => ouvrir("accueil");
 
 // Tuiles des thèmes et choix du nombre de questions
-const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉", "⚡", "📦", "📝", "📐", "🔄"];
+const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉", "⚡", "📦", "📝", "📐", "🔄", "🚧", "🔗", "🩺", "✅", "🏅"];
 let theme = "tous";
 
 function dessinerChoix() {
@@ -255,6 +256,8 @@ function calcQuant() {
     ligne(t("r_tot"), "", "", fkm.reduce((a, b) => a + b, 0).toFixed(1)));
 }
 
+let LIGNES_ODN = [];
+
 function calcPassifs() {
   const v = id => Math.max(0, Number($(id).value) || 0);
   const reserve = 1 + v("q-spare") / 100;
@@ -279,31 +282,34 @@ function calcPassifs() {
   const pointsT = Math.max(0, Math.ceil(v("q-lt") / bobine) - 1) * (Number($("q-prot").value) === 2 ? 2 : 1);
   const pointsD = nbSro * Math.max(0, Math.ceil(v("q-l1") / bobine) - 1);
   const fibD = Math.ceil(d1 / nbSro);
-  const ligne = (a, b, c = "") => { const r = document.createElement("tr"); r.append(creer("td", a), creer("td", String(b)), creer("td", String(c))); return r; };
+  const lignesP = [];
+  const ligne = (a, b, c = "", cle = "") => { lignesP.push({ cle, nom: a, qty: Number(b), km: Number(c) || 0 }); const r = document.createElement("tr"); r.append(creer("td", a), creer("td", String(b)), creer("td", String(c))); return r; };
   // Câbles en conduite : autant de 72 FO que nécessaire, plus un câble 24/36/72 pour le reste
-  const cables = (nom, fibres, nb, km) => {
+  const cables = (nom, fibres, nb, km, cle) => {
     const n72 = Math.floor(fibres / 72), reste = fibres - n72 * 72, lots = [];
     if (n72 > 0) lots.push([72, n72 * nb]);
     if (reste > 0) lots.push([plusPetit(gCab, reste), nb]);
-    return lots.map(([type, n]) => ligne(`${nom} ${type}FO, ${t("p_cond")}`, n, (n * km).toFixed(1)));
+    return lots.map(([type, n]) => ligne(`${nom} ${type}FO, ${t("p_cond")}`, n, (n * km).toFixed(1), `${cle}_${type}`));
   };
-  const boitiers = (nom, points, fibres) => {
+  const boitiers = (nom, points, fibres, cle) => {
     const total = points * Math.ceil(fibres / 72);
-    return total > 0 ? [ligne(`${nom} ${plusPetit(gBpe, fibres)}FO, ${t("p_ch")}`, total)] : [];
+    return total > 0 ? [ligne(`${nom} ${plusPetit(gBpe, fibres)}FO, ${t("p_ch")}`, total, "", `${cle}_${plusPetit(gBpe, fibres)}`)] : [];
   };
   const cablesD2 = Math.ceil(homes / Math.min(12, Math.max(1, v("p-d2use")))), surFacade = Math.round(cablesD2 * Math.min(100, v("p-facade")) / 100);
   const kmD2 = v("q-l2");
   const entete = document.createElement("tr");
   [t("p_item"), t("p_qty"), t("p_km")].forEach(x => entete.append(creer("th", x)));
   $("p-table").replaceChildren(entete,
-    ligne(t("r_sp1"), pon), ligne(t("r_sp2"), n2 > 1 ? pon * n1 : 0),
-    ligne(`${t("p_sro_r")} ${typeSro}FO`, totalSro), ligne(`${t("p_pbo_r")} ${typePbo}`, pbo), ligne(t("p_pto_r"), homes),
-    ligne(t("p_odf"), odf), ligne(t("p_cord"), pon + olt * v("q-upl")), ligne(t("p_pig"), pig),
-    ligne(t("p_spl"), soud), ligne(t("p_tray"), Math.ceil(soud / 12)),
-    ...cables(t("p_cab_t"), tr, 1, v("q-lt")), ...cables(t("p_cab_d1"), fibD, nbSro, v("q-l1")),
-    ...[[surFacade, "p_fa"], [cablesD2 - surFacade, "p_po"]].filter(([n]) => n > 0)
-      .map(([n, lieu]) => ligne(`${t("p_cab_d2")} 12FO, ${t(lieu)}`, n, (n * kmD2).toFixed(1))),
-    ...boitiers(t("p_bt"), pointsT, tr), ...boitiers(t("p_bd"), pointsD, fibD));
+    ligne(t("r_sp1"), pon, "", "spl1"), ligne(t("r_sp2"), n2 > 1 ? pon * n1 : 0, "", "spl2"),
+    ligne(`${t("p_sro_r")} ${typeSro}FO`, totalSro, "", `sro_${typeSro}`), ligne(`${t("p_pbo_r")} ${typePbo}`, pbo, "", `pbo_${typePbo}`), ligne(t("p_pto_r"), homes, "", "pto"),
+    ligne(t("p_odf"), odf, "", "odf"), ligne(t("p_cord"), pon + olt * v("q-upl"), "", "cord"), ligne(t("p_pig"), pig, "", "pig"),
+    ligne(t("p_spl"), soud, "", "soud"), ligne(t("p_tray"), Math.ceil(soud / 12), "", "tray"),
+    ...cables(t("p_cab_t"), tr, 1, v("q-lt"), "cab_t"), ...cables(t("p_cab_d1"), fibD, nbSro, v("q-l1"), "cab_d1"),
+    ...[[surFacade, "p_fa", "cab_d2_fa"], [cablesD2 - surFacade, "p_po", "cab_d2_po"]].filter(([n]) => n > 0)
+      .map(([n, lieu, cle]) => ligne(`${t("p_cab_d2")} 12FO, ${t(lieu)}`, n, (n * kmD2).toFixed(1), cle)),
+    ...boitiers(t("p_bt"), pointsT, tr, "bpe_t"), ...boitiers(t("p_bd"), pointsD, fibD, "bpe_d"));
+  LIGNES_ODN = lignesP;
+  calcDevis();
 }
 
 // Schéma de la liaison, façon trace OTDR : de l'OLT jusqu'à l'ONT
@@ -376,6 +382,53 @@ function tracerOTDR() {
     ligne(total.toFixed(2), t("ev_fin"), "", niveau.toFixed(1)));
 }
 
+// Devis : CANALISATION (génie civil) et ODN (remplacement du cuivre par la fibre)
+let PRIX = lire("prix", {});
+const nf = n => Math.round(n).toLocaleString(langue === "fr" ? "fr-FR" : "en-US");
+let articles = []; // { section, qty, cle }
+
+function calcDevis() {
+  const v = id => Math.max(0, Number($(id).value) || 0);
+  const route = Math.round((v("q-lt") + v("q-l1")) * 1000);
+  const neuf = Math.round(route * Math.min(100, v("d-pct")) / 100);
+  const espace = Math.max(1, v("d-espace"));
+  const homes = Math.ceil(v("q-homes"));
+  const km = prefixes => LIGNES_ODN.filter(l => prefixes.some(p => l.cle.startsWith(p))).reduce((s, l) => s + l.km, 0);
+  const can = [["tranchee", "ml", neuf], ["fourreau", "ml", neuf], ["chambre", "u", neuf > 0 ? Math.ceil(neuf / espace) + 1 : 0],
+    ["chaussee", "ml", neuf], ["curage", "ml", route - neuf]].map(([cle, u, qty]) => ({ cle: "can_" + cle, nom: t("d_i_" + cle), unite: u, qty }));
+  const odn = [{ cle: "odn_cuivre", nom: t("d_i_cuivre"), unite: "ml", qty: Math.round((v("q-lt") + v("q-l1") + v("q-l2")) * 1000) },
+    ...LIGNES_ODN.filter(l => l.cle).map(l => l.cle.startsWith("cab_")
+      ? { cle: "odn_" + l.cle, nom: l.nom, unite: "ml", qty: Math.round(l.km * 1000) }
+      : { cle: "odn_" + l.cle, nom: l.nom, unite: "u", qty: l.qty }),
+    { cle: "odn_pose_c", nom: t("d_i_pose_c"), unite: "ml", qty: Math.round(km(["cab_t", "cab_d1"]) * 1000) },
+    { cle: "odn_pose_d2", nom: t("d_i_pose_d2"), unite: "ml", qty: Math.round(km(["cab_d2"]) * 1000) },
+    { cle: "odn_recette", nom: t("d_i_recette"), unite: "u", qty: homes }];
+  articles = [];
+  const dessiner = (id, liste, section) => $(id).replaceChildren(...liste.filter(x => x.qty > 0).map(x => {
+    const tot = creer("strong", "0"), saisie = document.createElement("input");
+    saisie.type = "number"; saisie.min = "0"; saisie.step = "any"; saisie.inputMode = "decimal"; saisie.className = "prix";
+    saisie.placeholder = t("d_pu"); saisie.value = PRIX[x.cle] ?? "";
+    const art = { section, qty: x.qty, cle: x.cle, tot };
+    articles.push(art);
+    saisie.oninput = () => { PRIX[x.cle] = Number(saisie.value) || 0; ecrire("prix", PRIX); majTotaux(); };
+    const bloc = document.createElement("div"); bloc.className = "art";
+    const calc = document.createElement("div"); calc.className = "art-calc";
+    calc.append(creer("span", `${nf(x.qty)} ${t("u_" + x.unite)}`), creer("span", "×"), saisie, creer("span", "="), tot);
+    bloc.append(creer("div", x.nom, "art-nom"), calc);
+    return bloc;
+  }));
+  dessiner("dv-can", can, "can"); dessiner("dv-odn", odn, "odn");
+  majTotaux();
+}
+
+function majTotaux() {
+  const somme = s => articles.filter(a => a.section === s).reduce((tot, a) => tot + a.qty * (PRIX[a.cle] || 0), 0);
+  articles.forEach(a => a.tot.textContent = nf(a.qty * (PRIX[a.cle] || 0)));
+  const can = somme("can"), odn = somme("odn"), ht = can + odn, tva = ht * Math.max(0, Number($("d-tva").value) || 0) / 100;
+  const ligne = (nom, val, gras) => { const r = document.createElement("tr"); r.append(creer("td", nom), creer("td", `${nf(val)} DA`)); if (gras) r.className = "gras"; return r; };
+  $("dv-tot").replaceChildren(ligne(t("d_s_can"), can), ligne(t("d_s_odn"), odn), ligne(t("d_s_ht"), ht, true), ligne(t("d_s_tva"), tva), ligne(t("d_s_ttc"), ht + tva, true));
+}
+
 function changerLangue(code) {
   langue = TEXTES[code] ? code : "en";
   $("langue").value = langue;
@@ -391,6 +444,7 @@ function changerLangue(code) {
   calculer();
   calcQuant();
   calcPassifs();
+  $("drapeau").src = { en: "flag-us.svg", ar: "flag-dz.svg", fr: "flag-fr.svg" }[langue];
   majBoutonSombre();
   $("btn-info").setAttribute("aria-label", t("concepteur"));
   accueil(); // changer de langue ramène à l'accueil
@@ -423,6 +477,9 @@ $("c-s2").value = "1:8";
 $("q-n1").value = 4; $("q-n2").value = 8;
 ["q-homes", "q-spare", "q-n1", "q-n2", "q-ports", "q-upl", "q-lt", "q-l1", "q-l2", "q-prot"].concat(["p-sro", "p-pbo", "p-drum", "p-facade", "p-d2use"]).forEach(id => $(id).oninput = () => { calcQuant(); calcPassifs(); });
 $("btn-print").onclick = () => window.print();
+$("btn-print2").onclick = () => window.print();
+["d-pct", "d-espace"].forEach(id => $(id).oninput = calcDevis);
+$("d-tva").oninput = majTotaux;
 ["c-km", "c-soud", "c-conn", "c-s1", "c-s2"].forEach(id => $(id).oninput = calculer);
 $("btn-train").onclick = () => demarrer(false);
 $("btn-exam").onclick = () => demarrer(true);
@@ -430,7 +487,7 @@ $("btn-erreurs").onclick = () => demarrer(false, true);
 $("btn-suivant").onclick = suivant;
 $("btn-quitter").onclick = accueil;
 $("btn-accueil").onclick = accueil;
-document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
+document.querySelectorAll("#onglets button, .sous-onglets button").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
 $("btn-info").onclick = () => $("info").showModal();
 // Un toucher en dehors de la fiche la ferme
 $("info").onclick = e => { if (e.target === $("info")) $("info").close(); };

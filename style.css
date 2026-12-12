@@ -10,7 +10,9 @@ body { margin:0; font-family:system-ui, sans-serif; background:var(--fond); colo
   padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:#0b6bcb; color:#fff; }
 .barre h1 { margin:0; font-size:1.2rem; }
 .barre p { margin:0; font-size:.75rem; opacity:.85; }
-.barre select { width:auto; margin:0; background:#ffffff26; color:#fff; border:0; border-radius:20px; padding:8px 10px; }
+.barre select { width:auto; margin:0; background:transparent; color:#fff; border:0; border-radius:20px; padding:8px 8px 8px 0; }
+.langue { display:flex; align-items:center; gap:6px; background:#ffffff26; border-radius:20px; padding-inline-start:10px; }
+.langue img { border-radius:2px; box-shadow:0 0 0 1px #0004; }
 .actions { display:flex; align-items:center; gap:8px; }
 .barre button { width:42px; min-height:42px; margin:0; padding:0; border-radius:50%; background:#ffffff26; font-size:1.15rem; }
 .barre option { color:#17202a; background:#fff; }
@@ -55,11 +57,20 @@ button.choix.faux { background:var(--ko); }
 .info { font-size:.85rem; color:var(--doux); }
 .centre { text-align:center; }
 nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--carte); border-top:1px solid var(--bord); padding-bottom:env(safe-area-inset-bottom); }
-nav button { margin:0; flex:1; min-height:72px; padding:6px; background:transparent; color:var(--doux); border-radius:0; font-size:.72rem; min-width:0; }
+nav button { margin:0; flex:1; min-height:72px; padding:6px; background:transparent; color:var(--doux); border-radius:0; font-size:.72rem; font-weight:800; min-width:0; }
 nav b { display:block; font-size:1.7rem; line-height:1.2; filter:grayscale(1); transition:transform .15s; }
 nav button.actif { color:var(--accent); }
 nav button.actif b { filter:none; transform:scale(1.15); }
 .titre-bilan { margin-top:24px; }
+.sous-onglets { display:flex; gap:8px; margin-bottom:14px; }
+.sous-onglets button { margin:0; min-height:44px; background:transparent; color:var(--accent); border:2px solid var(--accent); }
+.sous-onglets button.actif { background:var(--accent); color:#fff; }
+.art { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:10px 12px; margin-bottom:8px; }
+.art-nom { font-weight:600; font-size:.92rem; }
+.art-calc { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:.85rem; flex-wrap:wrap; }
+.art-calc .prix { width:110px; min-height:38px; margin:0; padding:6px 8px; }
+.art-calc strong { margin-inline-start:auto; }
+tr.gras td { font-weight:700; }
 summary { cursor:pointer; }
 summary strong { font-size:1.05rem; color:var(--accent); }
 summary span { display:block; }
@@ -83,9 +94,10 @@ th { color:var(--doux); font-weight:600; }
 #quant > h2 { margin-top:20px; }
 @media print {
   body * { visibility:hidden; }
-  #quant, #quant * { visibility:visible; }
-  #quant { position:absolute; inset:0 0 auto 0; }
-  #btn-print { display:none; }
+  .imp, .imp * { visibility:visible; }
+  .imp { position:absolute; inset:0 0 auto 0; }
+  #btn-print, #btn-print2 { display:none; }
+  .prix { border:0; background:none; }
   body { background:#fff; color:#000; }
 }
 .cache { display:none !important; }

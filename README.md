@@ -16,9 +16,11 @@ A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HT
 
 ## Features
 
+- Works estimate (CANALISATION civil works and ODN copper-to-fiber replacement) with editable unit prices
+
 - OTDR-style diagram of the optical budget, from the OLT to the ONT, with an event table
 
-- 179 questions in 11 topics, including APS / APD studies and copper-to-FTTH migration, with explanations
+- 231 questions in 16 topics, including APS / APD studies and copper-to-FTTH migration, with explanations
 - Practice mode (instant correction) and timed exam
 - Review of your mistakes
 - Illustrated guide to fiber types, cables and connectors
@@ -76,10 +78,10 @@ MIT, see `LICENSE`.
 
 ## بالعربية
 
-تطبيق للتدرب على نشر شبكة FTTH: بنك من 179 سؤالاً، وامتحان موقّت، ودليل أنواع الألياف، ومعايير اختيار التجهيزات، وحاسبة الميزانية البصرية. افتح الملف `index.html`.
+تطبيق للتدرب على نشر شبكة FTTH: بنك من 231 سؤالاً، وامتحان موقّت، ودليل أنواع الألياف، ومعايير اختيار التجهيزات، وحاسبة الميزانية البصرية. افتح الملف `index.html`.
 
 </div>
 
 ## En français
 
-Application d'entraînement au déploiement FTTH : 179 questions, examen chronométré, guide des fibres, critères de choix du matériel et calculateur de bilan optique.
+Application d'entraînement au déploiement FTTH : 231 questions, examen chronométré, guide des fibres, critères de choix du matériel et calculateur de bilan optique.
