@@ -27,6 +27,27 @@ function image(nom, texte) {
   return img;
 }
 
+function dessinerHistoire() {
+  $("frise").replaceChildren(...HISTOIRE[langue].map(([an, icone, titre, texte]) => {
+    const j = creer("div", "", "card jalon");
+    const entete = creer("div", "", "jalon-tete");
+    entete.append(creer("span", icone, "jalon-icone"), creer("b", an, "an"));
+    entete.querySelector(".an").dir = "ltr";
+    j.append(entete, creer("h3", titre), creer("p", texte));
+    j.removeAttribute("dir"); entete.removeAttribute("dir");
+    return j;
+  }));
+}
+
+// Date et heure du jour, mises à jour chaque seconde
+const LOCALES = { en: "en-US", ar: "ar-DZ-u-ca-gregory-nu-latn", fr: "fr-FR" };
+function horloge() {
+  const m = new Date(), loc = LOCALES[langue] || "en-US";
+  const jour = m.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const heure = m.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  $("horloge").textContent = `${jour} · ${heure}`;
+}
+
 function dessinerFiches(id, donnees) {
   $(id).replaceChildren(...donnees[langue].flatMap(([titre, fiches], section) => [
     creer("h2", titre),
@@ -72,7 +93,7 @@ function melanger(t) {
 }
 
 function afficher(id) {
-  ["accueil", "fibres", "materiel", "outil", "devis", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
+  ["accueil", "histoire", "materiel", "outil", "optique", "devis", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
   $("onglets").classList.toggle("cache", id === "quiz" || id === "bilan");
   document.querySelectorAll("#onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === (id === "devis" ? "outil" : id)));
   document.querySelectorAll(".sous-onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === id));
@@ -371,6 +392,7 @@ function tracerOTDR() {
       el("text", { x: px, y: 10 + rang * 9, "text-anchor": "middle", "font-size": 9, "font-weight": 700, fill: "var(--texte)" }, nom));
   });
   svg.append(el("polyline", { points: pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 1.8, "stroke-linejoin": "round" }));
+  PROFIL = { pts, total };
   $("otdr").replaceChildren(svg);
 
   // Tableau d'événements, comme sur un OTDR
@@ -380,6 +402,7 @@ function tracerOTDR() {
   $("ev-table").replaceChildren(entete,
     ...evts.map(e => ligne(e.x.toFixed(2), t(e.type) + (e.nom ? ` ${e.nom}` : ""), e.perte.toFixed(1), e.niveau.toFixed(1))),
     ligne(total.toFixed(2), t("ev_fin"), "", niveau.toFixed(1)));
+  majComparaison();
 }
 
 // Devis : CANALISATION (génie civil) et ODN (remplacement du cuivre par la fibre)
@@ -439,6 +462,7 @@ function changerLangue(code) {
 
   dessinerChoix();
   dessinerFiches("fibres", FIBRES);
+  dessinerHistoire();
   dessinerFiches("materiel", MATERIEL);
   ["c-s1", "c-s2"].forEach(id => $(id).options[0].text = t("aucun"));
   calculer();
@@ -447,6 +471,7 @@ function changerLangue(code) {
   $("drapeau").src = { en: "flag-us.svg", ar: "flag-dz.svg", fr: "flag-fr.svg" }[langue];
   majBoutonSombre();
   $("btn-info").setAttribute("aria-label", t("concepteur"));
+  horloge();
   accueil(); // changer de langue ramène à l'accueil
 }
 
@@ -455,7 +480,8 @@ const systemeSombre = window.matchMedia("(prefers-color-scheme: dark)");
 const estSombre = () => (document.documentElement.dataset.theme ?? (systemeSombre.matches ? "dark" : "light")) === "dark";
 
 function majBoutonSombre() {
-  $("btn-sombre").textContent = estSombre() ? "☀️" : "🌙";
+  $("btn-sombre").querySelector(".ic").textContent = estSombre() ? "☀️" : "🌙";
+  $("btn-sombre").querySelector(".lib").textContent = t(estSombre() ? "bt_jour" : "bt_nuit");
   $("btn-sombre").setAttribute("aria-label", t(estSombre() ? "mode_clair" : "mode_sombre"));
 }
 
@@ -481,6 +507,12 @@ $("btn-print2").onclick = () => window.print();
 ["d-pct", "d-espace"].forEach(id => $(id).oninput = calcDevis);
 $("d-tva").oninput = majTotaux;
 ["c-km", "c-soud", "c-conn", "c-s1", "c-s2"].forEach(id => $(id).oninput = calculer);
+$("m-fichier").onchange = e => e.target.files[0] && chargerMesure(e.target.files[0]);
+["m-perte", "m-km"].forEach(id => $(id).oninput = majComparaison);
+$("m-effacer").onclick = effacerMesure;
+$("horloge").onclick = horloge;
+setInterval(horloge, 1000);
+document.addEventListener("visibilitychange", horloge);
 $("btn-train").onclick = () => demarrer(false);
 $("btn-exam").onclick = () => demarrer(true);
 $("btn-erreurs").onclick = () => demarrer(false, true);

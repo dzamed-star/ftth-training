@@ -17,12 +17,13 @@
   <header class="barre">
     <div><h1>FTTH Training</h1><p data-t="slogan"></p></div>
     <div class="actions">
-    <button id="btn-info" type="button">ℹ️</button>
-    <button id="btn-sombre" type="button">🌙</button>
+    <button id="btn-info" type="button"><span class="ic">ℹ️</span><small class="lib" data-t="bt_info"></small></button>
+    <button id="btn-sombre" type="button"><span class="ic">🌙</span><small class="lib"></small></button>
     <span class="langue"><img id="drapeau" src="flag-us.svg" alt="" width="24" height="16"><select id="langue" aria-label="Language">
       <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option>
     </select></span>
     </div>
+    <div id="horloge" class="horloge" role="timer" aria-live="off"></div>
   </header>
 
   <main>
@@ -73,7 +74,10 @@
         <button id="btn-print" class="secondaire" data-t="q_print"></button>
       </div>
 
-      <h2 class="titre-bilan" data-t="b_titre"></h2>
+    </section>
+
+    <section id="optique" class="cache">
+      <h2 data-t="b_titre"></h2>
       <div class="card resultat"><p id="resultat-bilan"></p></div>
       <div class="card grille">
         <label><span data-t="km"></span><input id="c-km" type="number" inputmode="decimal" value="5" min="0" step="0.1"></label>
@@ -87,6 +91,38 @@
       <div class="card"><div id="otdr" dir="ltr"></div></div>
       <div class="card"><table id="ev-table"></table></div>
       <p class="info" data-t="b_trace_note"></p>
+
+      <h2 data-t="m_titre"></h2>
+      <div class="card">
+        <p class="info" data-t="m_aide"></p>
+        <label class="fichier"><span class="bouton-fichier" data-t="m_fichier"></span><input id="m-fichier" type="file"></label>
+        <p id="m-etat" class="info"></p>
+        <p class="info" data-t="m_formats"></p>
+        <div class="grille">
+          <label><span data-t="m_perte"></span><input id="m-perte" type="number" inputmode="decimal" min="0" step="0.01"></label>
+          <label><span data-t="m_km"></span><input id="m-km" type="number" inputmode="decimal" min="0" step="0.001"></label>
+        </div>
+        <button id="m-effacer" type="button" class="secondaire cache" data-t="m_effacer"></button>
+      </div>
+      <div id="m-cmp" class="cache">
+        <div id="m-indice" class="card indice">
+          <div class="indice-t" data-t="m_indice"></div>
+          <div class="indice-val"><b id="m-note"></b><span id="m-pastilles" dir="ltr"></span></div>
+          <div id="m-idxlib" class="indice-lib"></div>
+        </div>
+        <div id="m-verdict" class="card resultat verdict"></div>
+        <details class="card"><summary data-t="m_echelle_t"></summary><table id="m-echelle"></table><p class="info" data-t="m_echelle_n"></p></details>
+        <div class="card"><table id="m-table"></table></div>
+        <p id="m-estime" class="info cache" data-t="m_estime"></p>
+        <h2 data-t="m_graph"></h2>
+        <div class="card"><div id="m-graph" dir="ltr"></div></div>
+        <div id="m-evbloc" class="cache">
+          <h2 data-t="m_evt"></h2>
+          <div class="card"><table id="m-ev"></table></div>
+          <p class="info" data-t="m_seuils"></p>
+        </div>
+        <p class="info" data-t="m_note"></p>
+      </div>
     </section>
 
     <section id="devis" class="cache">
@@ -108,7 +144,13 @@
       </div>
     </section>
 
-    <section id="fibres" class="cache"></section>
+    <section id="histoire" class="cache">
+      <p class="info" data-t="h_intro"></p>
+      <div id="frise" class="frise"></div>
+      <div class="card cle"><strong data-t="h_cle_t"></strong><p data-t="h_cle"></p></div>
+      <h2 class="titre-bilan" data-t="h_types"></h2>
+      <div id="fibres"></div>
+    </section>
 
     <section id="materiel" class="cache"></section>
 
@@ -141,9 +183,10 @@
   </main>
 
   <nav id="onglets">
-    <button data-page="fibres"><b>🧵</b><span data-t="o_fibres"></span></button>
+    <button data-page="histoire"><b>📜</b><span data-t="o_histoire"></span></button>
     <button data-page="materiel"><b>📦</b><span data-t="o_materiel"></span></button>
     <button data-page="outil"><b>🧪</b><span data-t="o_calc"></span></button>
+    <button data-page="optique"><b>📉</b><span data-t="o_bilan"></span></button>
     <button data-page="accueil"><b>🎓</b><span data-t="o_train"></span></button>
     <button data-page="progres"><b>📊</b><span data-t="o_progres"></span></button>
   </nav>
@@ -159,6 +202,8 @@
   <script src="questions.en.js"></script>
   <script src="questions.ar.js"></script>
   <script src="fibres.js"></script>
+  <script src="histoire.js"></script>
+  <script src="otdr.js"></script>
   <script src="materiel.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
