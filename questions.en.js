@@ -262,5 +262,30 @@ BANQUES.en = {
     ["What does the PDCA cycle stand for?",["Plan, Do, Check, Act","Place, Draw, Cut, Assemble","Plan, Decide, Close, Audit","Predict, Spend, Control, Archive"],0,"It is the principle of continual improvement."],
     ["Who issues an organisation's ISO certificate?",["An independent certification body (ideally accredited)","The organisation itself","The fiber supplier","The subscriber"],0,"ISO publishes standards; it does not issue certificates itself."],
     ["Why run an internal audit before the certification audit?",["To find and fix gaps in advance","To avoid documenting","To replace the external audit","To increase losses"],0,"It lets the organisation arrive ready for the external audit."]
+  ],
+  "SFP modules and optical classes (OLT)": [
+    ["What does SFP stand for?",["Small Form-factor Pluggable","Single Fiber Passive","Splitter Fiber Port","Signal Fiber Protocol"],0,"The SFP is a small transceiver module plugged into a port."],
+    ["Where are PON SFP modules inserted in an FTTH network?",["In the PON ports of the OLT card","In the PBO","In the PTO","In the splitters"],0,"Each PON port of the OLT card takes one SFP module."],
+    ["Which wavelengths does GPON use?",["1490 nm downstream, 1310 nm upstream","1310 nm downstream, 1490 nm upstream","850 nm both ways","1625 nm downstream, 1650 nm upstream"],0,"1550 nm is kept for optional RF video."],
+    ["Which optical budget is typical of class B+?",["About 28 dB","About 15 dB","About 40 dB","About 10 dB"],0,"Class B+ covers 13 to 28 dB of loss (ITU-T G.984.2)."],
+    ["Which optical budget is typical of class C+?",["About 32 dB","About 20 dB","About 25 dB","About 12 dB"],0,"Class C+ covers 17 to 32 dB of loss."],
+    ["The farthest home is 9 km away: which SFP class does the project table call for?",["C+ (8 < d ≤ 10 km, threshold −24 dBm)","B+ (d ≤ 5 km, threshold −24 dBm)","D (C++) (12 < d ≤ 15 km)","No module needed"],0,"Beyond 8 km, class B+ is no longer provided for."],
+    ["The farthest home is 14 km away: which class applies?",["D (C++), threshold −23 dBm","B+, threshold −24 dBm","C+, threshold −25 dBm","B+, threshold −25 dBm"],0,"The 12 < d ≤ 15 km band is served by class D (C++)."],
+    ["What is the allowed ONT threshold in class B+ for d ≤ 5 km?",["−24 dBm","−25 dBm","−23 dBm","−28 dBm"],0,"Between 5 and 8 km, the B+ threshold becomes −25 dBm."],
+    ["What is the allowed threshold in class C+ for 10 < d ≤ 12 km?",["−25 dBm","−24 dBm","−23 dBm","−22 dBm"],0,"For 8 < d ≤ 10 km, the C+ threshold is −24 dBm."],
+    ["If C+ modules are used, what must be done?",["Configure the whole PON card as C+","Configure only the port concerned","Configure nothing","Change only the ONT"],0,"The same applies to D (C++) modules: the whole card must be configured as D."],
+    ["How is the maximum allowed budget obtained from the thresholds?",["OLT transmit power minus the allowed ONT threshold","Threshold plus distance","Number of splitters times 3 dB","Fiber length times 0.35 dB"],0,"Example: +3 dBm − (−25 dBm) = 28 dB."],
+    ["What is the risk if the level received at the ONT is too high (overload)?",["Saturating the receiver: an attenuator is needed","Nothing at all","Doubling the speed","Breaking the fiber"],0,"In B+, ONT overload occurs around −8 dBm."],
+    ["Which safety precaution applies before plugging or unplugging an active SFP?",["Never look into its end and clean the connector","Dip it in water","Plug it without protection","No precaution"],0,"The laser is invisible and harmful to the eye."]
+  ],
+  "ODN architecture, SRO and splitters": [
+    ["What is the ODN architecture?",["Passive point-to-multipoint with two splitter levels","Active point-to-point","Active ring","Coaxial bus"],0,"No electronics are needed between the OLT and the ONT."],
+    ["Where is the level 1 (1:8) splitter installed?",["At the SRO","At the PTO","At the OLT","At the subscriber"],0,"It sits in the street cabinet, in primary distribution."],
+    ["Where is the level 2 (1:8) splitter installed?",["At the PBO","At the SRO","In the NRO","At the ONT"],0,"The PBO is on a building landing, a pole or a facade."],
+    ["How many homes does one PON port serve with a 1:8 then a 1:8?",["64","16","32","128"],0,"8 × 8 = 64 homes per PON port."],
+    ["Where are PBOs installed?",["On building landings, on poles or on facades (houses)","Only inside the OLT","Only underground in the NRO","At a competing operator"],0,"The location depends on the type of housing."],
+    ["How many splitters does a 48 FO SRO support?",["6","8","12","48"],0,"Each 1:8 splitter takes 8 fibers: 48 ÷ 8 = 6."],
+    ["How many splitters does a 288 FO SRO support?",["36","18","24","48"],0,"A 144 FO SRO supports 18."],
+    ["With a recommended fill rate of 83.33%, how many splitters are used in a 48 FO SRO?",["5","6","4","3"],0,"83.33% = 5/6: 5 splitters used, 1 spare (15 for 144 FO, 30 for 288 FO)."]
   ]
 };

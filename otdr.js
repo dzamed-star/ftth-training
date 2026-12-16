@@ -1,15 +1,51 @@
 // Lecture d'une mesure OTDR (SOR Telcordia SR-4731 v2, CSV/TXT) et comparaison au budget optique calculé.
 // Tout se passe dans le navigateur : le fichier n'est jamais envoyé.
 const C_KM_S = 299792.458; // vitesse de la lumière dans le vide (km/s)
-const SEUIL_PERTE = 0.5, SEUIL_REFL = -35, BUDGET_MAX = 28, MARGE = 3;
+const SEUIL_PERTE = 0.5, SEUIL_REFL = -35, MARGE = 3;
+
+// Seuils autorisés à l'ONT (dBm) selon la classe de SFP et la distance d du logement le plus éloigné.
+// bandes : [distance maximale (km), seuil (dBm)] ; tx : puissance d'émission OLT par défaut (dBm), à confirmer avec la fiche du module.
+const SFP = {
+  "B+": { nom: "B+", tx: 1.5, bandes: [[5, -24], [8, -25]] },
+  "C+": { nom: "C+", tx: 3, bandes: [[10, -24], [12, -25]] },
+  "D":  { nom: "D (C++)", tx: 5, bandes: [[15, -23]] }
+};
+const SFP_PLAGE = { "B+": [0, 8], "C+": [8, 12], "D": [12, 15] };
+function regleSfp() {
+  const classe = $("c-sfp").value, d = Math.max(0, Number($("c-km").value) || 0), bandes = SFP[classe].bandes;
+  let i = bandes.findIndex(b => d <= b[0]); const hors = i < 0; if (hors) i = bandes.length - 1;
+  const [min, max] = SFP_PLAGE[classe], txSaisi = parseFloat(String($("c-tx").value).replace(",", "."));
+  const tx = Number.isFinite(txSaisi) ? txSaisi : SFP[classe].tx, seuil = bandes[i][1];
+  return { classe, d, i, hors, sous: min > 0 && d <= min, min, max, tx, seuil, budget: tx - seuil, reco: d <= 8 ? "B+" : d <= 12 ? "C+" : d <= 15 ? "D" : null,
+    plage: i === 0 ? `d ≤ ${bandes[0][0]} km` : `${bandes[i - 1][0]} < d ≤ ${bandes[i][0]} km` };
+}
+const budgetMax = () => regleSfp().budget;
+
+function majSfp() {
+  const r = regleSfp(), nombre = x => String(+x.toFixed(2));
+  const p = (txt, cls) => creer("p", txt, cls);
+  const reco = r.reco ? SFP[r.reco].nom : "";
+  const lignes = [p(t("sfp_seuil", { seuil: r.seuil, classe: SFP[r.classe].nom, plage: r.plage }), "sfp-l"),
+    p(t("sfp_budget", { tx: nombre(r.tx), seuil: r.seuil, max: nombre(r.budget) }), "sfp-l gras")];
+  const bornes = { classe: SFP[r.classe].nom, d: nombre(r.d), min: r.min, max: r.max, reco };
+  if (r.hors && !r.reco) lignes.push(p(t("sfp_hors_max", bornes), "sfp-warn"));
+  else if (r.hors) lignes.push(p(t("sfp_hors", bornes), "sfp-warn"));
+  else if (r.sous) lignes.push(p(t("sfp_sous", bornes), "sfp-warn"));
+  $("sfp-info").replaceChildren(...lignes);
+  const h = document.createElement("tr");
+  [t("sfp_c"), t("sfp_d"), t("sfp_s")].forEach(x => h.append(creer("th", x)));
+  const rows = [];
+  Object.values(SFP).forEach(c => c.bandes.forEach(([dm, s], k) => { const tr = document.createElement("tr"); tr.append(creer("td", `Class ${c.nom}`), creer("td", k === 0 ? `d ≤ ${dm} km` : `${c.bandes[k - 1][0]} < d ≤ ${dm} km`), creer("td", `${s} dBm`)); rows.push(tr); }));
+  $("sfp-table").replaceChildren(h, ...rows);
+}
 let MESURE = null; // { nom, info, trace:[[km,dB]], evts:[{km,reflectif,perte,refl,fin}], perte, longueur, estime }
 let PROFIL = null; // profil calculé : { pts:[[km,dB]], total }
 
 const COULEURS_INDICE = ["#c0392b", "#d9531e", "#e08a1e", "#b99a00", "#5aa83a", "#1a8d4a"];
 const estAlerte = e => !e.fin && e.perte < 3 && (e.perte > SEUIL_PERTE || (e.reflectif && e.refl > SEUIL_REFL));
 // Indice d'acceptation de 0 à 5 : perte mesurée comparée au budget souhaité (calculé) et au budget maximal
-function indiceAcceptation(perte, T, alertes) {
-  let i = perte > BUDGET_MAX ? 0 : perte <= T ? 5 : perte <= T + 1 ? 4 : perte <= T + 2 ? 3 : perte <= T + MARGE ? 2 : 1;
+function indiceAcceptation(perte, T, alertes, BM) {
+  let i = perte > BM ? 0 : perte <= T ? 5 : perte <= T + 1 ? 4 : perte <= T + 2 ? 3 : perte <= T + MARGE ? 2 : 1;
   if (alertes > 0 && i > 4) i = 4;
   return i;
 }
@@ -179,7 +215,7 @@ function majComparaison() {
   $("m-cmp").classList.toggle("cache", !donnees);
   if (!donnees) return;
 
-  const T = pertesCalculees(), Lt = Math.max(0, Number($("c-km").value) || 0);
+  const R = regleSfp(), BM = R.budget, T = pertesCalculees(), Lt = Math.max(0, Number($("c-km").value) || 0);
   const ligne = (nom, a, b, c, gras) => { const r = document.createElement("tr"); [nom, a, b, c].forEach(x => r.append(creer("td", String(x)))); if (gras) r.className = "gras"; return r; };
   const f = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d) : "–", sg = x => Number.isFinite(x) ? (x > 0 ? "+" : "") + x.toFixed(2) : "–";
   const entete = document.createElement("tr");
@@ -187,17 +223,19 @@ function majComparaison() {
   $("m-table").replaceChildren(entete,
     ligne(t("m_long"), f(Lt), f(longueur), sg(longueur - Lt)),
     ligne(t("m_pt"), f(T), f(perte), sg(perte - T), true),
-    ligne(t("m_reste"), "", f(BUDGET_MAX - perte), ""));
+    ligne(t("m_rx"), f(R.tx - T), f(R.tx - perte), sg(T - perte)),
+    ligne(t("m_seuil"), "", f(R.seuil, 0), ""),
+    ligne(t("m_reste", { max: f(BM, 1) }), "", f(BM - perte), ""));
 
   let cle = "m_nodata", classe = "";
   if (perte > 0) {
-    if (perte > BUDGET_MAX) { cle = "m_ko_max"; classe = "ko"; }
+    if (perte > BM) { cle = "m_ko_max"; classe = "ko"; }
     else if (perte <= T) { cle = "m_ok"; classe = "ok"; }
     else if (perte <= T + MARGE) { cle = "m_marge"; classe = "warn"; }
     else { cle = "m_ko"; classe = "ko"; }
   }
   const verdict = $("m-verdict");
-  verdict.textContent = t(cle, { mesure: f(perte), calcul: f(T), ecart: f(Math.abs(perte - T)), max: BUDGET_MAX, marge: MARGE });
+  verdict.textContent = t(cle, { mesure: f(perte), calcul: f(T), ecart: f(Math.abs(perte - T)), max: f(BM, 1), marge: MARGE });
   verdict.className = "card resultat verdict " + classe;
   $("m-estime").classList.toggle("cache", !(MESURE?.estime && Number.isNaN(mp)));
 
@@ -205,7 +243,7 @@ function majComparaison() {
   const nbAlertes = (MESURE?.evts || []).filter(estAlerte).length;
   $("m-indice").classList.toggle("cache", !(perte > 0));
   if (perte > 0) {
-    const ind = indiceAcceptation(perte, T, nbAlertes), coul = COULEURS_INDICE[ind];
+    const ind = indiceAcceptation(perte, T, nbAlertes, BM), coul = COULEURS_INDICE[ind];
     $("m-note").textContent = `${ind}/5`; $("m-note").style.color = coul;
     $("m-pastilles").replaceChildren(...[1, 2, 3, 4, 5].map(k => { const s = document.createElement("i"); s.className = k <= ind ? "plein" : ""; s.style.background = k <= ind ? coul : "transparent"; s.style.borderColor = coul; return s; }));
     $("m-idxlib").textContent = t("m_i" + ind) + (nbAlertes > 0 && perte <= T ? " · " + t("m_plaf") : "");
@@ -213,7 +251,7 @@ function majComparaison() {
   }
   const e0 = document.createElement("tr");
   [t("m_e_h1"), t("m_e_h2")].forEach(x => e0.append(creer("th", x)));
-  $("m-echelle").replaceChildren(e0, ...[5, 4, 3, 2, 1, 0].map(k => { const r = document.createElement("tr"); r.append(creer("td", `${k}/5 · ${t("m_i" + k)}`), creer("td", t("m_e" + k))); return r; }));
+  $("m-echelle").replaceChildren(e0, ...[5, 4, 3, 2, 1, 0].map(k => { const r = document.createElement("tr"); r.append(creer("td", `${k}/5 · ${t("m_i" + k)}`), creer("td", t("m_e" + k, { max: f(BM, 1) }))); return r; }));
 
   // Événements mesurés
   const evts = MESURE?.evts || [];

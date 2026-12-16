@@ -265,5 +265,30 @@ BANQUES.fr = {
     ["Que signifie le cycle PDCA ?",["Planifier, Faire, Vérifier, Agir","Poser, Dérouler, Couper, Assembler","Planifier, Décider, Clôturer, Auditer","Prévoir, Dépenser, Contrôler, Archiver"],0,"C'est le principe de l'amélioration continue."],
     ["Qui délivre la certification ISO d'un organisme ?",["Un organisme de certification indépendant (idéalement accrédité)","L'organisme lui-même","Le fournisseur de fibre","L'abonné"],0,"ISO publie les normes ; elle ne délivre pas elle-même les certificats."],
     ["Pourquoi réaliser un audit interne avant l'audit de certification ?",["Détecter et corriger les écarts à l'avance","Éviter de documenter","Remplacer l'audit externe","Augmenter les pertes"],0,"Il permet d'arriver prêt à l'audit externe."]
+  ],
+  "SFP et classes optiques (OLT)": [
+    ["Que signifie SFP ?",["Small Form-factor Pluggable (module optique enfichable)","Single Fiber Passive","Splitter Fiber Port","Signal Fiber Protocol"],0,"Le SFP est un petit module émetteur-récepteur que l'on enfiche dans un port."],
+    ["Où insère-t-on les modules SFP PON dans un réseau FTTH ?",["Dans les ports PON de la carte de l'OLT","Dans le PBO","Dans la PTO","Dans les coupleurs"],0,"Chaque port PON de la carte OLT reçoit un module SFP."],
+    ["Quelles longueurs d'onde utilise le GPON ?",["1490 nm en descendant, 1310 nm en montant","1310 nm en descendant, 1490 nm en montant","850 nm dans les deux sens","1625 nm en descendant, 1650 nm en montant"],0,"Le 1550 nm est réservé à la vidéo RF éventuelle."],
+    ["Quel budget optique correspond classiquement à la classe B+ ?",["Environ 28 dB","Environ 15 dB","Environ 40 dB","Environ 10 dB"],0,"La classe B+ couvre 13 à 28 dB de pertes (UIT-T G.984.2)."],
+    ["Quel budget optique correspond classiquement à la classe C+ ?",["Environ 32 dB","Environ 20 dB","Environ 25 dB","Environ 12 dB"],0,"La classe C+ couvre 17 à 32 dB de pertes."],
+    ["Le logement le plus éloigné est à 9 km : quelle classe de SFP retenir selon le tableau du projet ?",["C+ (8 < d ≤ 10 km, seuil −24 dBm)","B+ (d ≤ 5 km, seuil −24 dBm)","D (C++) (12 < d ≤ 15 km)","Aucun module n'est nécessaire"],0,"Au-delà de 8 km, la classe B+ n'est plus prévue."],
+    ["Le logement le plus éloigné est à 14 km : quelle classe retenir ?",["D (C++), seuil −23 dBm","B+, seuil −24 dBm","C+, seuil −25 dBm","B+, seuil −25 dBm"],0,"La tranche 12 < d ≤ 15 km est servie par la classe D (C++)."],
+    ["Quel est le seuil autorisé à l'ONT en classe B+ pour d ≤ 5 km ?",["−24 dBm","−25 dBm","−23 dBm","−28 dBm"],0,"Entre 5 et 8 km, le seuil B+ passe à −25 dBm."],
+    ["Quel est le seuil autorisé en classe C+ pour 10 < d ≤ 12 km ?",["−25 dBm","−24 dBm","−23 dBm","−22 dBm"],0,"Pour 8 < d ≤ 10 km, le seuil C+ est de −24 dBm."],
+    ["Si des modules C+ sont utilisés, que faut-il faire ?",["Configurer toute la carte PON en C+","Configurer seulement le port concerné","Ne rien configurer","Changer uniquement l'ONT"],0,"Il en va de même pour les modules D (C++) : toute la carte doit être configurée en D."],
+    ["Comment obtient-on le budget maximal autorisé à partir des seuils ?",["Puissance d'émission de l'OLT moins le seuil autorisé à l'ONT","Seuil plus distance","Nombre de coupleurs multiplié par 3 dB","Longueur de fibre multipliée par 0,35 dB"],0,"Exemple : +3 dBm − (−25 dBm) = 28 dB."],
+    ["Que risque-t-on si le niveau reçu à l'ONT est trop fort (surcharge) ?",["Saturer le récepteur : il faut ajouter un atténuateur","Rien du tout","Doubler le débit","Casser la fibre"],0,"En B+, la surcharge de l'ONT intervient vers −8 dBm."],
+    ["Quelle précaution prendre avant de brancher ou débrancher un SFP actif ?",["Ne jamais regarder son embout et nettoyer le connecteur","Le plonger dans l'eau","Le brancher sans protection","Aucune précaution"],0,"Le laser est invisible et dangereux pour l'œil."]
+  ],
+  "Architecture ODN, SRO et coupleurs": [
+    ["Quelle est l'architecture de l'ODN ?",["Point-multipoint passive avec deux niveaux de coupleurs","Point à point active","Anneau actif","Bus coaxial"],0,"Aucune électronique n'est nécessaire entre l'OLT et l'ONT."],
+    ["Où est installé le coupleur de niveau 1 (1:8) ?",["Au SRO","À la PTO","À l'OLT","Chez l'abonné"],0,"Il est dans l'armoire de rue, en distribution primaire."],
+    ["Où est installé le coupleur de niveau 2 (1:8) ?",["Au PBO","Au SRO","Dans le NRO","À l'ONT"],0,"Le PBO se trouve palier d'immeuble, poteau ou façade."],
+    ["Combien de logements un port PON dessert-il avec un 1:8 puis un 1:8 ?",["64","16","32","128"],0,"8 × 8 = 64 logements par port PON."],
+    ["Où installe-t-on les PBO ?",["Aux paliers d'immeuble, sur poteau ou sur façade (pavillonnaire)","Uniquement dans l'OLT","Uniquement sous terre dans le NRO","Chez l'opérateur concurrent"],0,"L'emplacement dépend du type d'habitat."],
+    ["Combien de coupleurs supporte un SRO de 48 FO ?",["6","8","12","48"],0,"Chaque coupleur 1:8 occupe 8 fibres : 48 ÷ 8 = 6."],
+    ["Combien de coupleurs supporte un SRO de 288 FO ?",["36","18","24","48"],0,"Un SRO de 144 FO en supporte 18."],
+    ["Avec un taux de remplissage recommandé de 83,33 %, combien de coupleurs utilise-t-on dans un SRO de 48 FO ?",["5","6","4","3"],0,"83,33 % = 5/6 : 5 coupleurs utilisés, 1 en réserve (15 pour 144 FO, 30 pour 288 FO)."]
   ]
 };

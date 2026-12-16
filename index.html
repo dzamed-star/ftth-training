@@ -17,6 +17,7 @@
   <header class="barre">
     <div><h1>FTTH Training</h1><p data-t="slogan"></p></div>
     <div class="actions">
+    <button id="btn-home" type="button"><span class="ic">🏠</span><small class="lib" data-t="bt_home"></small></button>
     <button id="btn-info" type="button"><span class="ic">ℹ️</span><small class="lib" data-t="bt_info"></small></button>
     <button id="btn-sombre" type="button"><span class="ic">🌙</span><small class="lib"></small></button>
     <span class="langue"><img id="drapeau" src="flag-us.svg" alt="" width="24" height="16"><select id="langue" aria-label="Language">
@@ -27,7 +28,32 @@
   </header>
 
   <main>
-    <section id="accueil">
+    <section id="coeur" class="cache">
+      <p class="info centre" data-t="c_intro"></p>
+      <div class="noyau">
+        <svg class="anneaux" viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <radialGradient id="g-rev" cx="50%" cy="50%" r="50%"><stop offset="70%" stop-color="#0a4f99"/><stop offset="100%" stop-color="#0b6bcb"/></radialGradient>
+            <radialGradient id="g-gaine" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="#9fc6f0"/><stop offset="100%" stop-color="#d9eaff"/></radialGradient>
+            <radialGradient id="g-coeur" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbe0"/><stop offset="55%" stop-color="#ffd24a"/><stop offset="100%" stop-color="#f39c12"/></radialGradient>
+          </defs>
+          <circle cx="150" cy="150" r="148" fill="url(#g-rev)"/>
+          <circle cx="150" cy="150" r="122" fill="url(#g-gaine)"/>
+          <circle class="lueur" cx="150" cy="150" r="84" fill="url(#g-coeur)"/>
+        </svg>
+        <div class="phares">
+          <button type="button" data-page="outil"><b>🧪</b><span data-t="o_calc"></span></button>
+          <button type="button" data-page="optique"><b>📉</b><span data-t="o_bilan"></span></button>
+        </div>
+        <button type="button" class="sat s1" data-page="histoire"><b>📜</b><span data-t="o_histoire"></span></button>
+        <button type="button" class="sat s2" data-page="materiel"><b>📦</b><span data-t="o_materiel"></span></button>
+        <button type="button" class="sat s3" data-page="accueil"><b>🎓</b><span data-t="o_train"></span></button>
+        <button type="button" class="sat s4" data-page="progres"><b>📊</b><span data-t="o_progres"></span></button>
+      </div>
+      <p class="info centre" data-t="c_legende"></p>
+    </section>
+
+    <section id="accueil" class="cache">
       <h2 data-t="theme"></h2>
       <div id="themes" class="tuiles"></div>
       <h2 data-t="nombre"></h2>
@@ -43,6 +69,7 @@
       <div class="sous-onglets"><button data-page="outil" data-t="o_calc"></button><button data-page="devis" data-t="o_devis"></button></div>
       <div id="quant" class="imp">
         <h2 data-t="q_donnees"></h2>
+        <p class="info" data-t="p_arch"></p>
         <div class="card grille">
           <label><span data-t="q_homes"></span><input id="q-homes" type="number" inputmode="numeric" value="1000" min="1"></label>
           <label><span data-t="q_spare"></span><input id="q-spare" type="number" inputmode="numeric" value="10" min="0" max="100"></label>
@@ -65,6 +92,7 @@
           <label><span data-t="p_facade"></span><input id="p-facade" type="number" inputmode="numeric" value="50" min="0" max="100"></label>
         </div>
         <div class="card"><table id="p-table"></table></div>
+        <p id="p-sro-info" class="info"></p>
         <p class="info" data-t="p_formules"></p>
         <p class="info" data-t="p_formules2"></p>
 
@@ -80,12 +108,18 @@
       <h2 data-t="b_titre"></h2>
       <div class="card resultat"><p id="resultat-bilan"></p></div>
       <div class="card grille">
+        <label><span data-t="sfp"></span><select id="c-sfp"><option value="B+">Class B+</option><option value="C+">Class C+</option><option value="D">Class D (C++)</option></select></label>
+        <label><span data-t="tx"></span><input id="c-tx" type="number" inputmode="decimal" value="1.5" step="0.1"></label>
+        <label><span data-t="marge"></span><input id="c-marge" type="number" inputmode="decimal" value="0" min="0" step="0.5"></label>
         <label><span data-t="km"></span><input id="c-km" type="number" inputmode="decimal" value="5" min="0" step="0.1"></label>
         <label><span data-t="soudures"></span><input id="c-soud" type="number" inputmode="numeric" value="6" min="0"></label>
         <label><span data-t="connecteurs"></span><input id="c-conn" type="number" inputmode="numeric" value="4" min="0"></label>
         <label><span data-t="c1"></span><select id="c-s1"></select></label>
         <label><span data-t="c2"></span><select id="c-s2"></select></label>
       </div>
+      <div id="sfp-info" class="card sfp"></div>
+      <p class="info sfp-warn" data-t="sfp_note"></p>
+      <details class="card"><summary data-t="sfp_table_t"></summary><table id="sfp-table"></table><p class="info" data-t="sfp_txnote"></p></details>
       <p class="info" data-t="note"></p>
       <h2 data-t="b_trace"></h2>
       <div class="card"><div id="otdr" dir="ltr"></div></div>

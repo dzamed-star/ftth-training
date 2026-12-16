@@ -93,7 +93,7 @@ function melanger(t) {
 }
 
 function afficher(id) {
-  ["accueil", "histoire", "materiel", "outil", "optique", "devis", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
+  ["coeur", "accueil", "histoire", "materiel", "outil", "optique", "devis", "progres", "quiz", "bilan"].forEach(s => $(s).classList.toggle("cache", s !== id));
   $("onglets").classList.toggle("cache", id === "quiz" || id === "bilan");
   document.querySelectorAll("#onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === (id === "devis" ? "outil" : id)));
   document.querySelectorAll(".sous-onglets button").forEach(b => b.classList.toggle("actif", b.dataset.page === id));
@@ -124,7 +124,7 @@ function ouvrir(page) {
 const accueil = () => ouvrir("accueil");
 
 // Tuiles des thèmes et choix du nombre de questions
-const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉", "⚡", "📦", "📝", "📐", "🔄", "🚧", "🔗", "🩺", "✅", "🏅"];
+const ICONES = ["📚", "🏢", "📡", "🧵", "🛠️", "🔍", "📉", "⚡", "📦", "📝", "📐", "🔄", "🚧", "🔗", "🩺", "✅", "🏅", "🔌", "🗄️"];
 let theme = "tous";
 
 function dessinerChoix() {
@@ -240,11 +240,13 @@ function calculer() {
   const val = id => Math.max(0, Number($(id).value) || 0);
   const pertes = val("c-km") * 0.35 + val("c-soud") * 0.1 + val("c-conn") * 0.5
     + COUPLEURS[$("c-s1").value] + COUPLEURS[$("c-s2").value];
-  const total = pertes + 3;
-  const reste = 28 - total;
+  const marge = val("c-marge"), total = pertes + marge;
+  const R = regleSfp(), reste = R.budget - total;
   tracerOTDR();
+  majSfp();
   $("resultat-bilan").textContent = t(reste >= 0 ? "conforme" : "depassement",
-    { pertes: pertes.toFixed(2), total: total.toFixed(2), reste: Math.abs(reste).toFixed(2) });
+    { pertes: pertes.toFixed(2), total: total.toFixed(2), reste: Math.abs(reste).toFixed(2), max: R.budget.toFixed(1) })
+    + "\n" + t("rx", { rx: (R.tx - pertes).toFixed(1), seuil: R.seuil }) + (marge > 0 ? t("rx_m", { rxm: (R.tx - total).toFixed(1) }) : "");
 }
 
 // Note de calcul quantitatif des fibres (uplink, transport, D1, D2)
@@ -278,6 +280,7 @@ function calcQuant() {
 }
 
 let LIGNES_ODN = [];
+const CAP_SRO = { 48: 6, 144: 18, 288: 36 }; // coupleurs 1:8 supportés par type de SRO
 
 function calcPassifs() {
   const v = id => Math.max(0, Number($(id).value) || 0);
@@ -291,7 +294,12 @@ function calcPassifs() {
   const plusPetit = (gamme, n) => gamme.find(c => c >= n) ?? gamme[gamme.length - 1];
   const nbSro = Math.ceil(homes / Math.max(1, v("p-sro")));
   const chargeSro = Math.ceil((tr + d1) / nbSro);
-  const gSro = [48, 144, 288], typeSro = plusPetit(gSro, chargeSro), totalSro = nbSro * Math.ceil(chargeSro / 288);
+  // SRO 48/144/288 FO = 6/18/36 coupleurs niveau 1 ; taux de remplissage recommandé 83,33 % (5/6) : 5, 15 ou 30 coupleurs utilisables
+  const gSro = [48, 144, 288], utile = c => Math.floor(CAP_SRO[c] * 5 / 6);
+  const splSro = n1 > 1 ? Math.ceil(pon / nbSro) : 0;
+  const typeSro = n1 > 1 ? (gSro.find(c => utile(c) >= splSro) ?? 288) : plusPetit(gSro, chargeSro);
+  const totalSro = nbSro * Math.ceil(n1 > 1 ? splSro / utile(288) : chargeSro / 288);
+  $("p-sro-info").textContent = n1 > 1 ? t("p_sro_info", { type: typeSro, cap: CAP_SRO[typeSro], util: utile(typeSro), spl: splSro, taux: (splSro / CAP_SRO[typeSro] * 100).toFixed(1).replace(".", langue === "en" ? "." : ",") }) : "";
   const parPbo = n2 > 1 ? n2 : Math.min(16, Math.max(1, v("p-pbo")));
   const typePbo = parPbo <= 8 ? 8 : 16;
   const pbo = n2 > 1 ? pon * n1 : Math.ceil(homes / parPbo);
@@ -368,7 +376,7 @@ function tracerOTDR() {
   niveau -= alpha * (total - xPrec); pts.push([total, niveau]);
 
   const W = 360, H = 262, g = 40, d = 34, b = 38, r = 12;
-  const yMax = 3, yMin = Math.floor(Math.min(-30, niveau - 3) / 5) * 5;
+  const yMax = 3, yMin = Math.floor(Math.min(-30, niveau - 3, -budgetMax() - 2) / 5) * 5;
   const X = x => g + (W - g - r) * x / total, Y = y => d + (H - d - b) * (yMax - y) / (yMax - yMin);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img" });
   const doux = "var(--doux)", bord = "var(--bord)";
@@ -379,9 +387,9 @@ function tracerOTDR() {
   for (let x = 0; x <= total + 1e-9; x += pas) svg.append(el("text", { x: X(x), y: H - b + 12, "text-anchor": "middle", "font-size": 9, fill: doux }, +x.toFixed(2)));
   svg.append(el("text", { x: g + (W - g - r) / 2, y: H - 6, "text-anchor": "middle", "font-size": 9.5, fill: doux }, t("t_dist")),
     el("text", { x: 10, y: d + (H - d - b) / 2, "text-anchor": "middle", "font-size": 9.5, fill: doux, transform: `rotate(-90 10 ${d + (H - d - b) / 2})` }, t("t_niv")));
-  [[-28, "#d64545", "t_lim"], [-25, "#e08a1e", "t_marge"]].forEach(([y, c, cle]) => {
+  [[-budgetMax(), "#d64545", "t_lim"], ...(v("c-marge") > 0 ? [[-(budgetMax() - v("c-marge")), "#e08a1e", "t_marge"]] : [])].forEach(([y, c, cle]) => {
     svg.append(el("line", { x1: g, x2: W - r, y1: Y(y), y2: Y(y), stroke: c, "stroke-dasharray": "5 4", "stroke-width": 1.2 }),
-      el("text", { x: W - r - 2, y: Y(y) - 3, "text-anchor": "end", "font-size": 8.5, fill: c }, t(cle)));
+      el("text", { x: W - r - 2, y: Y(y) - 3, "text-anchor": "end", "font-size": 8.5, fill: c }, t(cle, { max: +budgetMax().toFixed(1), marge: v("c-marge") })));
   });
   const fin_ligne = [-99, -99, -99]; // décale les étiquettes trop proches sur 3 rangées
   sites.forEach(([x, nom]) => {
@@ -472,7 +480,7 @@ function changerLangue(code) {
   majBoutonSombre();
   $("btn-info").setAttribute("aria-label", t("concepteur"));
   horloge();
-  accueil(); // changer de langue ramène à l'accueil
+  ouvrir("coeur"); // changer de langue ramène à la page d'accueil
 }
 
 // Mode sombre
@@ -496,17 +504,18 @@ $("btn-sombre").onclick = () => {
 };
 systemeSombre.addEventListener("change", majBoutonSombre);
 ["c-s1", "c-s2"].forEach(id => Object.keys(COUPLEURS).forEach(c => $(id).append(new Option(c))));
-$("c-s1").value = "1:4";
+$("c-s1").value = "1:8";
 $("c-s2").value = "1:8";
 [1, 2, 4, 8, 16, 32].forEach(n => $("q-n1").append(new Option(`1:${n}`, n)));
 [1, 2, 4, 8, 16].forEach(n => $("q-n2").append(new Option(`1:${n}`, n)));
-$("q-n1").value = 4; $("q-n2").value = 8;
+$("q-n1").value = 8; $("q-n2").value = 8;
 ["q-homes", "q-spare", "q-n1", "q-n2", "q-ports", "q-upl", "q-lt", "q-l1", "q-l2", "q-prot"].concat(["p-sro", "p-pbo", "p-drum", "p-facade", "p-d2use"]).forEach(id => $(id).oninput = () => { calcQuant(); calcPassifs(); });
 $("btn-print").onclick = () => window.print();
 $("btn-print2").onclick = () => window.print();
 ["d-pct", "d-espace"].forEach(id => $(id).oninput = calcDevis);
 $("d-tva").oninput = majTotaux;
-["c-km", "c-soud", "c-conn", "c-s1", "c-s2"].forEach(id => $(id).oninput = calculer);
+["c-km", "c-soud", "c-conn", "c-s1", "c-s2", "c-tx", "c-marge"].forEach(id => $(id).oninput = calculer);
+$("c-sfp").onchange = () => { $("c-tx").value = SFP[$("c-sfp").value].tx; calculer(); };
 $("m-fichier").onchange = e => e.target.files[0] && chargerMesure(e.target.files[0]);
 ["m-perte", "m-km"].forEach(id => $(id).oninput = majComparaison);
 $("m-effacer").onclick = effacerMesure;
@@ -519,7 +528,8 @@ $("btn-erreurs").onclick = () => demarrer(false, true);
 $("btn-suivant").onclick = suivant;
 $("btn-quitter").onclick = accueil;
 $("btn-accueil").onclick = accueil;
-document.querySelectorAll("#onglets button, .sous-onglets button").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
+$("btn-home").onclick = () => ouvrir("coeur");
+document.querySelectorAll("#onglets button, .sous-onglets button, .noyau button[data-page]").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
 $("btn-info").onclick = () => $("info").showModal();
 // Un toucher en dehors de la fiche la ferme
 $("info").onclick = e => { if (e.target === $("info")) $("info").close(); };

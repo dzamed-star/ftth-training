@@ -16,6 +16,8 @@ A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HT
 
 ## Features
 
+- Fiber-core home page (Simulation and Link test first); SRO sizing by splitter capacity (48/144/288 FO = 6/18/36 splitters, 83.33% fill)
+- Maximum optical budget by SFP class (B+, C+, D/C++) and distance of the farthest home, with the allowed ONT thresholds
 - History of optical fiber (1841 to today), told simply, in 3 languages
 - Optical link validation (acceptance index 0 to 5) against the target optical budget, with OTDR import: import a SOR (Telcordia SR-4731 v2) or CSV/TXT file, or type the measured values; the file never leaves the device
 - Live date and time banner in the header
@@ -23,7 +25,7 @@ A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HT
 
 - OTDR-style diagram of the optical budget, from the OLT to the ONT, with an event table
 
-- 231 questions in 16 topics, including APS / APD studies and copper-to-FTTH migration, with explanations
+- 252 questions in 18 topics, including APS / APD studies and copper-to-FTTH migration, with explanations
 - Practice mode (instant correction) and timed exam
 - Review of your mistakes
 - Illustrated guide to fiber types, cables and connectors
@@ -81,10 +83,10 @@ MIT, see `LICENSE`.
 
 ## بالعربية
 
-تطبيق للتدرب على نشر شبكة FTTH: بنك من 231 سؤالاً، وامتحان موقّت، ودليل أنواع الألياف، ومعايير اختيار التجهيزات، وحاسبة الميزانية البصرية. افتح الملف `index.html`.
+تطبيق للتدرب على نشر شبكة FTTH: بنك من 252 سؤالاً، وامتحان موقّت، ودليل أنواع الألياف، ومعايير اختيار التجهيزات، وحاسبة الميزانية البصرية. افتح الملف `index.html`.
 
 </div>
 
 ## En français
 
-Application d'entraînement au déploiement FTTH : 231 questions, examen chronométré, guide des fibres, critères de choix du matériel et calculateur de bilan optique.
+Application d'entraînement au déploiement FTTH : 252 questions, examen chronométré, guide des fibres, critères de choix du matériel et calculateur de bilan optique.
