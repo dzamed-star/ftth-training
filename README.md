@@ -14,6 +14,10 @@ A mobile-style web app to practice FTTH (Fiber To The Home) deployment. Plain HT
 
 **M. ABDELHAKEM Mohammed**, Freelancer Developer
 
+## Security
+
+No backend, no tracking, no external scripts; strict Content Security Policy; local-only file handling. See [SECURITY.md](SECURITY.md) for details and recommended GitHub settings.
+
 ## Features
 
 - Fiber-core home page (Simulation and Link test first); SRO sizing by splitter capacity (48/144/288 FO = 6/18/36 splitters, 83.33% fill)

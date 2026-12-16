@@ -90,7 +90,7 @@ function lireSOR(buf) {
   if (!aller("DataPts")) throw new Error("sor");
   u32(); u16();
   const n = u32(), sf = u16();
-  if (!n || p + 2 * n > u8.length) throw new Error("sor");
+  if (!n || n > 2e6 || p + 2 * n > u8.length) throw new Error("sor"); // plafond contre les fichiers piégés
   const brut = new Array(n);
   for (let i = 0; i < n; i++) brut[i] = u16();
   const k = sf * 1e-6; // dB par unité
@@ -98,7 +98,7 @@ function lireSOR(buf) {
   // Événements
   const evts = []; let perteFichier = NaN;
   if (aller("KeyEvents")) essai(() => {
-    const ne = u16();
+    const ne = Math.min(u16(), 2000);
     for (let i = 0; i < ne; i++) {
       u16(); const t1 = u32(); i16(); const spl = i16() / 1000, refl = i32() / 1000, type = fixe(8);
       u32(); u32(); u32(); u32(); const pic = u32(); cstr();
@@ -175,14 +175,15 @@ function lireTexte(texte) {
   });
   if (pts.length < 50) throw new Error("csv");
   if (pts[pts.length - 1][0] > 400) pts.forEach(q => q[0] /= 1000); // mètres → km
-  const e = estimer(pts);
-  return { info: {}, trace: decimer(pts.map(([x, y]) => [x, y - e.debut]), 700), evts: [], longueur: e.longueur, perte: e.perte, estime: true, format: "CSV" };
+  const red = decimer(pts, 3000), e = estimer(red); // réduction avant calcul : évite de figer l'appareil sur un très gros fichier
+  return { info: {}, trace: decimer(red.map(([x, y]) => [x, y - e.debut]), 700), evts: [], longueur: e.longueur, perte: e.perte, estime: true, format: "CSV" };
 }
 
 async function chargerMesure(fichier) {
   const etat = $("m-etat"); etat.className = "info";
   try {
     if (fichier.size > 30e6) throw new Error("taille");
+    if (fichier.size < 20) throw new Error("format");
     const buf = await fichier.arrayBuffer(), debut = new Uint8Array(buf, 0, 4);
     const sor = debut[0] === 77 && debut[1] === 97 && debut[2] === 112 && debut[3] === 0; // « Map\0 »
     MESURE = sor ? lireSOR(buf) : lireTexte(new TextDecoder("latin1").decode(buf));

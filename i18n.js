@@ -1,10 +1,12 @@
 // Textes de l'interface. Les {mots} sont remplacés par des valeurs.
 const TEXTES = {
   fr: {
+    c_titre: "Au cœur de la fibre",
+    c_d_simu: "Quantités, notes de calcul, devis",
+    c_d_bilan: "Budget optique, mesure OTDR",
     bt_home: "Accueil",
     marge: "Marge de conception (dB)",
-    c_intro: "Au cœur de la fibre : concevez, simulez et validez votre réseau FTTH.",
-    c_legende: "Les anneaux montrent la coupe d'une fibre monomode : un cœur de 9 µm où voyage la lumière, une gaine de 125 µm qui la garde prisonnière, un revêtement de 250 µm qui la protège.",
+    c_intro: "Concevez, simulez et validez votre réseau FTTH.",
     p_arch: "Architecture ODN : point-multipoint, réseau optique passif distribué sur deux niveaux de coupleurs. Niveau 1 (1:8) au SRO, niveau 2 (1:8) au PBO, installés aux paliers d'immeuble, sur poteau ou sur façade (pavillonnaire). Un port PON dessert ainsi jusqu'à 64 logements. Un SRO de 48, 144 ou 288 FO supporte 6, 18 ou 36 coupleurs ; taux de remplissage recommandé : 83,33 % (soit 5, 15 ou 30 coupleurs utilisables).",
     p_sro_info: "SRO {type} FO : {cap} coupleurs 1:8, dont 5/6 utilisables (83,33 %) = {util}. Charge calculée : {spl} coupleur(s) de niveau 1 par SRO, soit un remplissage de {taux} %.",
     rx_m: " · avec marge : {rxm} dBm",
@@ -199,10 +201,12 @@ const TEXTES = {
     parfait: "Sans faute, bravo !", accueil: "Retour à l'accueil", pied: "Projet open source — licence MIT"
   },
   en: {
+    c_titre: "At the core of fiber",
+    c_d_simu: "Quantities, calculation notes, quotes",
+    c_d_bilan: "Optical budget, OTDR check",
     bt_home: "Home",
     marge: "Design margin (dB)",
-    c_intro: "At the core of fiber: design, simulate and validate your FTTH network.",
-    c_legende: "The rings show the cross-section of a single-mode fiber: a 9 µm core where the light travels, a 125 µm cladding that keeps it trapped, and a 250 µm coating that protects it.",
+    c_intro: "Design, simulate and validate your FTTH network.",
     p_arch: "ODN architecture: point-to-multipoint, passive optical network split over two splitter levels. Level 1 (1:8) at the SRO, level 2 (1:8) at the PBO, installed on building landings, on poles or on facades (houses). One PON port thus serves up to 64 homes. A 48, 144 or 288 FO SRO supports 6, 18 or 36 splitters; recommended fill rate: 83.33% (that is 5, 15 or 30 usable splitters).",
     p_sro_info: "{type} FO SRO: {cap} 1:8 splitters, 5/6 usable (83.33%) = {util}. Calculated load: {spl} level-1 splitter(s) per SRO, a fill rate of {taux}%.",
     rx_m: " · with margin: {rxm} dBm",
@@ -397,10 +401,12 @@ const TEXTES = {
     parfait: "Perfect score, well done!", accueil: "Back to home", pied: "Open source project — MIT license"
   },
   ar: {
+    c_titre: "في قلب الليف الضوئي",
+    c_d_simu: "الكميات ومذكرات الحساب والكشوف",
+    c_d_bilan: "الميزانية البصرية وقياس OTDR",
     bt_home: "الرئيسية",
     marge: "هامش التصميم (dB)",
-    c_intro: "في قلب الليف الضوئي: صمّم شبكة FTTH وحاكِها وتحقّق منها.",
-    c_legende: "تُظهر الحلقات مقطع ليف أحادي النمط: قلب بقطر 9 µm يسري فيه الضوء، وغلاف 125 µm يحبسه، وطلاء 250 µm يحميه.",
+    c_intro: "صمّم شبكة FTTH وحاكِها وتحقّق منها.",
     p_arch: "بنية ODN: شبكة ضوئية خاملة متعددة النقاط موزعة على مستويين من المقسّمات. المستوى 1 (1:8) عند SRO والمستوى 2 (1:8) عند PBO، وتُركّب في أدراج العمارات أو على الأعمدة أو على الواجهات (السكن الفردي). وهكذا يخدم منفذ PON الواحد حتى 64 مسكناً. يدعم SRO بسعة 48 أو 144 أو 288 ليفة ما يعادل 6 أو 18 أو 36 مقسّماً، ونسبة الملء الموصى بها 83.33% (أي 5 أو 15 أو 30 مقسّماً قابلاً للاستعمال).",
     p_sro_info: "SRO {type} ليفة: {cap} مقسّمات 1:8 منها 5/6 قابلة للاستعمال (83.33%) = {util}. الحمل المحسوب: {spl} مقسّم(ات) من المستوى 1 لكل SRO، أي نسبة ملء {taux}%.",
     rx_m: " · مع الهامش: {rxm} dBm",

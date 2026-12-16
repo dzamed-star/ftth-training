@@ -414,7 +414,7 @@ function tracerOTDR() {
 }
 
 // Devis : CANALISATION (génie civil) et ODN (remplacement du cuivre par la fibre)
-let PRIX = lire("prix", {});
+let PRIX = Object.fromEntries(Object.entries(lire("prix", {}) ?? {}).filter(([k, v]) => /^[a-z0-9_]+$/.test(k) && Number.isFinite(v) && v >= 0)); // valeurs relues du stockage vérifiées
 const nf = n => Math.round(n).toLocaleString(langue === "fr" ? "fr-FR" : "en-US");
 let articles = []; // { section, qty, cle }
 
@@ -529,7 +529,7 @@ $("btn-suivant").onclick = suivant;
 $("btn-quitter").onclick = accueil;
 $("btn-accueil").onclick = accueil;
 $("btn-home").onclick = () => ouvrir("coeur");
-document.querySelectorAll("#onglets button, .sous-onglets button, .noyau button[data-page]").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
+document.querySelectorAll("#onglets button, .sous-onglets button, .hero + .phares2 button[data-page], .autres button[data-page]").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
 $("btn-info").onclick = () => $("info").showModal();
 // Un toucher en dehors de la fiche la ferme
 $("info").onclick = e => { if (e.target === $("info")) $("info").close(); };

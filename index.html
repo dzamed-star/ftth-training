@@ -9,15 +9,15 @@
     <!-- Google Fonts: Inter & Space Grotesk -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        display: ['Space Grotesk', 'Cairo', 'sans-serif'],
                     },
                     colors: {
                         void: '#050814',
@@ -43,7 +43,7 @@
     <canvas id="fiberCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
     <!-- En-tête minimaliste -->
-    <header class="relative z-20 w-full px-6 py-4 md:px-12 flex items-center justify-between border-b border-cyan-500/10 backdrop-blur-md bg-[#050814]/60">
+    <header class="relative z-30 w-full px-4 py-4 sm:px-6 md:px-12 flex items-center justify-between border-b border-cyan-500/10 backdrop-blur-md bg-[#050814]/60">
         <div class="flex items-center gap-3">
             <div class="relative flex items-center justify-center w-9 h-9 rounded-full bg-cyan-500/10 border border-cyan-400/50 shadow-[0_0_15px_rgba(0,243,255,0.4)]">
                 <div class="w-3 h-3 rounded-full bg-cyan-300 animate-ping absolute"></div>
@@ -53,20 +53,55 @@
                 <span class="font-display font-bold text-xl tracking-wider bg-gradient-to-r from-cyan-300 via-blue-400 to-fuchsia-400 bg-clip-text text-transparent">
                     FTTH Training
                 </span>
-                <span class="hidden sm:inline-block text-xs text-cyan-400/70 ml-2 uppercase tracking-widest border-l border-slate-700 pl-2">
+                <span id="brandSubtitle" class="hidden sm:inline-block text-xs text-cyan-400/70 ms-2 uppercase tracking-widest border-s border-slate-700 ps-2">
                     Nouvelle Ere de l'Architecture Photonique...
                 </span>
             </div>
         </div>
 
-        <div class="flex items-center gap-4 text-xs md:text-sm">
-            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-800 text-slate-400">
+        <div class="flex items-center gap-2 sm:gap-4 text-xs md:text-sm">
+            <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-800 text-slate-400">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Réflexion Totale Interne : <strong class="text-cyan-300 font-mono">99.98%</strong></span>
+                <span><span id="tirLabel">Réflexion Totale Interne :</span> <strong class="text-cyan-300 font-mono" dir="ltr">99.98%</strong></span>
             </div>
-            <button id="pulseBoostBtn" class="px-4 py-2 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-medium transition-all duration-300 shadow-[0_0_15px_rgba(0,243,255,0.15)] hover:shadow-[0_0_25px_rgba(0,243,255,0.4)] active:scale-95 flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                <span>Impulsion Laser</span>
+
+            <!-- Sélecteur de langue avec icône drapeau (CA = FR, US = EN, DZ = AR) -->
+            <div class="relative" id="langDropdownContainer">
+                <button id="langMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" class="px-3 py-2 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-400/50 text-slate-200 font-medium transition-all duration-200 flex items-center gap-2 shadow-md">
+                    <span id="currentFlagIcon" class="w-5 h-3.5 rounded-[2px] overflow-hidden flex-shrink-0 shadow-sm border border-white/10"></span>
+                    <span id="currentLangCode" class="font-mono text-xs font-semibold uppercase">FR</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" id="langChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+
+                <!-- Menu déroulant des langues -->
+                <div id="langDropdownMenu" class="hidden absolute end-0 mt-2 w-44 rounded-2xl bg-[#091026]/95 backdrop-blur-xl border border-cyan-500/30 shadow-[0_10px_35px_rgba(0,0,0,0.8)] py-1.5 z-50">
+                    <button type="button" data-lang="fr" class="lang-option w-full px-3.5 py-2.5 text-start text-xs sm:text-sm text-slate-200 hover:bg-cyan-500/15 hover:text-white flex items-center justify-between transition-colors">
+                        <span class="flex items-center gap-2.5">
+                            <span class="w-5 h-3.5 rounded-[2px] overflow-hidden flex-shrink-0 border border-white/10" data-flag="ca"></span>
+                            <span>Français</span>
+                        </span>
+                        <span class="text-[10px] font-mono text-cyan-400">CA</span>
+                    </button>
+                    <button type="button" data-lang="en" class="lang-option w-full px-3.5 py-2.5 text-start text-xs sm:text-sm text-slate-200 hover:bg-cyan-500/15 hover:text-white flex items-center justify-between transition-colors">
+                        <span class="flex items-center gap-2.5">
+                            <span class="w-5 h-3.5 rounded-[2px] overflow-hidden flex-shrink-0 border border-white/10" data-flag="us"></span>
+                            <span>English</span>
+                        </span>
+                        <span class="text-[10px] font-mono text-cyan-400">US</span>
+                    </button>
+                    <button type="button" data-lang="ar" class="lang-option w-full px-3.5 py-2.5 text-start text-xs sm:text-sm text-slate-200 hover:bg-cyan-500/15 hover:text-white flex items-center justify-between transition-colors">
+                        <span class="flex items-center gap-2.5">
+                            <span class="w-5 h-3.5 rounded-[2px] overflow-hidden flex-shrink-0 border border-white/10" data-flag="dz"></span>
+                            <span class="font-sans">العربية</span>
+                        </span>
+                        <span class="text-[10px] font-mono text-cyan-400">DZ</span>
+                    </button>
+                </div>
+            </div>
+
+            <button id="pulseBoostBtn" class="px-3.5 sm:px-4 py-2 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-medium transition-all duration-300 shadow-[0_0_15px_rgba(0,243,255,0.15)] hover:shadow-[0_0_25px_rgba(0,243,255,0.4)] active:scale-95 flex items-center gap-2">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <span id="pulseBtnText" class="hidden sm:inline">Impulsion Laser</span>
             </button>
         </div>
     </header>
@@ -77,13 +112,13 @@
         <!-- Titre introductif discret -->
         <div class="text-center max-w-2xl mx-auto mb-6 md:mb-10 transition-opacity duration-500" id="heroHeader">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-cyan-300 text-xs uppercase tracking-widest mb-3">
-                <span>Coupe Transversale Interactive • Silice Pure</span>
+                <span id="heroBadgeText">Coupe Transversale Interactive • Silice Pure</span>
             </div>
-            <h1 class="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-2">
+            <h1 id="heroTitle" class="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-2">
                 Au Cœur de la <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-pink-500 bg-clip-text text-transparent">Lumière</span>
             </h1>
-            <p class="text-slate-400 text-sm md:text-base">
-                Explorez les six statations de mon application FTTH Training... Survolez un secteur pour exciter le faisceau ou cliquez pour analyser le module.
+            <p id="heroSubtitle" class="text-slate-400 text-sm md:text-base">
+                Explorez les six statations de mon application FTTH Training...Survolez un secteur pour exciter le faisceau ou cliquez pour analyser le module.
             </p>
         </div>
 
@@ -137,8 +172,8 @@
                     <circle cx="300" cy="300" r="185" fill="none" stroke="#00f3ff" stroke-width="0.75" stroke-dasharray="4 8" class="origin-center animate-spin-reverse-slow opacity-50"/>
 
                     <!-- Labels techniques discrets sur les anneaux -->
-                    <text x="300" y="36" text-anchor="middle" fill="#64748b" font-size="9" letter-spacing="3" class="uppercase font-mono">Gaine de Protection (250 µm)</text>
-                    <text x="300" y="118" text-anchor="middle" fill="#38bdf8" fill-opacity="0.6" font-size="9" letter-spacing="2.5" class="uppercase font-mono">Gaine Optique • n₂ = 1.444</text>
+                    <text id="svgJacketLabel" x="300" y="36" text-anchor="middle" fill="#64748b" font-size="9" letter-spacing="2" class="uppercase font-mono">Gaine de Protection (250 µm)</text>
+                    <text id="svgCladdingLabel" x="300" y="118" text-anchor="middle" fill="#38bdf8" fill-opacity="0.6" font-size="9" letter-spacing="2" class="uppercase font-mono">Gaine Optique • n₂ = 1.444</text>
 
                     <!-- Groupe des 6 Faisceaux Laser Radiaux (Générés dynamiquement en JS) -->
                     <g id="radialBeamsGroup"></g>
@@ -158,7 +193,7 @@
 
                 <!-- Légende interactive au centre du cœur -->
                 <div id="coreCenterTrigger" class="absolute inset-0 m-auto w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center text-center cursor-pointer group z-20" title="Cliquer pour stimuler le cœur optique">
-                    <span class="mt-16 sm:mt-20 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-cyan-200 bg-[#050814]/80 px-2.5 py-0.5 rounded-full border border-cyan-400/40 group-hover:border-cyan-300 group-hover:text-white transition-all shadow-lg">
+                    <span id="coreCenterLabel" class="mt-16 sm:mt-20 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-cyan-200 bg-[#050814]/80 px-2.5 py-0.5 rounded-full border border-cyan-400/40 group-hover:border-cyan-300 group-hover:text-white transition-all shadow-lg">
                         Cœur • n₁
                     </span>
                 </div>
@@ -174,89 +209,147 @@
 
     </main>
 
-    <!-- Panneau Latéral / Modale de Détails d'une Rubrique -->
-    <div id="detailOverlay" class="fixed inset-0 z-40 bg-[#050814]/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-end p-4 sm:p-6">
-        <aside id="detailPanel" class="relative w-full max-w-lg bg-[#090f24]/95 border border-cyan-500/30 rounded-2xl shadow-[0_0_50px_rgba(0,243,255,0.2)] p-6 sm:p-8 transform translate-x-12 transition-all duration-300 max-h-[90vh] overflow-y-auto">
+    <!-- Boîte de Dialogue Vide (Modale centrale épurée au style néon verre dépoli) -->
+    <div id="detailOverlay" class="fixed inset-0 z-40 bg-[#050814]/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4 sm:p-6">
+        <div id="detailPanel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" class="relative w-full max-w-2xl bg-[#090f24]/95 border border-cyan-500/30 rounded-2xl shadow-[0_0_50px_rgba(0,243,255,0.2)] p-6 sm:p-8 transform scale-95 transition-all duration-300 flex flex-col min-h-[340px] sm:min-h-[400px]">
             
             <!-- Ligne lumineuse supérieure -->
             <div id="panelTopGlow" class="absolute top-0 left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
 
-            <!-- En-tête du panneau -->
-            <div class="flex items-start justify-between gap-4 mb-6">
-                <div class="flex items-center gap-3.5">
-                    <div id="panelIconBox" class="w-12 h-12 rounded-xl flex items-center justify-center bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 shadow-[0_0_20px_rgba(0,243,255,0.25)]">
+            <!-- En-tête minimaliste : Titre de la rubrique + Bouton de fermeture -->
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <div id="panelIconBox" class="w-10 h-10 rounded-xl flex items-center justify-center bg-cyan-500/10 border border-cyan-400/40 text-cyan-300">
                         <!-- Icône injectée via JS -->
                     </div>
-                    <div>
-                        <span id="panelBadge" class="text-xs font-mono uppercase tracking-widest text-cyan-400">Rubrique 01</span>
-                        <h2 id="panelTitle" class="font-display text-xl sm:text-2xl font-bold text-white leading-tight">Titre</h2>
-                    </div>
+                    <h2 id="panelTitle" class="font-display text-xl sm:text-2xl font-bold text-white tracking-wide">
+                        Rubrique
+                    </h2>
                 </div>
-                <button id="closePanelBtn" aria-label="Fermer le panneau" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <button id="closePanelBtn" aria-label="Fermer la boîte de dialogue" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center text-xl leading-none transition-colors">
+                    &times;
                 </button>
             </div>
 
-            <!-- Indicateur de faisceau actif -->
-            <div class="mb-6 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span id="panelPulseDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-                    <span class="text-xs text-slate-400">Longueur d'onde porteuse :</span>
-                </div>
-                <span id="panelWavelength" class="font-mono text-xs sm:text-sm font-semibold text-cyan-300">1550 nm (Bande C)</span>
-            </div>
-
-            <!-- Description détaillée -->
-            <p id="panelDescription" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                Description...
-            </p>
-
-            <!-- Métriques clés -->
-            <div id="panelMetrics" class="grid grid-cols-2 gap-3 mb-6">
-                <!-- Injectées via JS -->
-            </div>
-
-            <!-- Points forts / Fonctionnalités -->
-            <div class="mb-7">
-                <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">Spécifications & Capacités</h3>
-                <ul id="panelFeatures" class="space-y-2.5 text-sm text-slate-200">
-                    <!-- Injectées via JS -->
-                </ul>
-            </div>
-
-            <!-- Formulaire de contact rapide intégré si rubrique 6, sinon bouton d'action -->
-            <div id="panelActionArea" class="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <button id="prevTopicBtn" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700 transition-colors">
-                    ← Précédent
-                </button>
-                <button id="actionCtaBtn" class="w-full sm:flex-1 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-sm shadow-[0_0_20px_rgba(0,243,255,0.35)] transition-all">
-                    Explorer ce module
-                </button>
-                <button id="nextTopicBtn" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700 transition-colors">
-                    Suivant →
-                </button>
-            </div>
-
-            <!-- Toast de confirmation interne (remplace alert()) -->
-            <div id="panelToast" class="hidden mt-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs text-center">
-                Signal transmis avec succès à travers le cœur optique !
-            </div>
-        </aside>
+            <!-- Zone de contenu totalement vide prête à être remplie ultérieurement -->
+            <div id="dialogEmptyBody" class="flex-1 w-full"></div>
+        </div>
     </div>
 
     <!-- Pied de page -->
     <footer class="relative z-20 w-full px-6 py-3.5 md:px-12 border-t border-slate-800/70 bg-[#050814]/80 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <div>
-            © December 2026 <span class="text-slate-300 font-medium">Designed and developed by ABDELHAKEM Mohammed</span> — Propagation à la vitesse de la lumière.
+        <div id="footerCopyright">
+            Decembre © 2026 <span class="text-slate-300 font-medium">Conçu et Développé par ABDELHAKEM Mohammed,Freelancer Developer.</span> — Propagation à la vitesse de la lumière.
         </div>
         <div class="flex items-center gap-4">
-            <span>Indice cœur <strong class="text-cyan-400/80 font-mono">1.468</strong></span>
+            <span><span id="footerCoreIndexLabel">Indice cœur</span> <strong class="text-cyan-400/80 font-mono" dir="ltr">1.468</strong></span>
             <span>•</span>
-            <span>Atténuation <strong class="text-fuchsia-400/80 font-mono">0.18 dB/km</strong></span>
+            <span><span id="footerAttenLabel">Atténuation</span> <strong class="text-fuchsia-400/80 font-mono" dir="ltr">0.18 dB/km</strong></span>
         </div>
     </footer>
 
     <script>
+        /**
+         * ICÔNES DRAPEAUX SVG NETTES ET RESPONSIVES (CA, US, DZ)
+         */
+        const FLAG_SVGS = {
+            ca: `<svg viewBox="0 0 36 24" class="w-full h-full object-cover"><rect width="9" height="24" x="0" fill="#D80621"/><rect width="18" height="24" x="9" fill="#FFFFFF"/><rect width="9" height="24" x="27" fill="#D80621"/><path fill="#D80621" d="M18 4.5l1.3 3.4 2.8-.6-1.1 2.9 2.3 1.3-2.6 1.2.4 2.4-2.4-.5v3.4h-1.4v-3.4l-2.4.5.4-2.4-2.6-1.2 2.3-1.3-1.1-2.9 2.8.6z"/></svg>`,
+            us: `<svg viewBox="0 0 36 24" class="w-full h-full object-cover"><rect width="36" height="24" fill="#B22234"/><path d="M0 3.7h36M0 7.4h36M0 11.1h36M0 14.8h36M0 18.5h36M0 22.2h36" stroke="#FFFFFF" stroke-width="1.85"/><rect width="15" height="13" fill="#3C3B6E"/><g fill="#FFFFFF"><circle cx="3" cy="2.6" r="0.7"/><circle cx="7.5" cy="2.6" r="0.7"/><circle cx="12" cy="2.6" r="0.7"/><circle cx="5.2" cy="4.8" r="0.7"/><circle cx="9.8" cy="4.8" r="0.7"/><circle cx="3" cy="7" r="0.7"/><circle cx="7.5" cy="7" r="0.7"/><circle cx="12" cy="7" r="0.7"/><circle cx="5.2" cy="9.2" r="0.7"/><circle cx="9.8" cy="9.2" r="0.7"/><circle cx="3" cy="11.2" r="0.7"/><circle cx="7.5" cy="11.2" r="0.7"/><circle cx="12" cy="11.2" r="0.7"/></g></svg>`,
+            dz: `<svg viewBox="0 0 36 24" class="w-full h-full object-cover"><rect width="18" height="24" x="0" fill="#006233"/><rect width="18" height="24" x="18" fill="#FFFFFF"/><path fill="#D21034" d="M21.8 7.5a5.5 5.5 0 1 0 0 9 4.4 4.4 0 1 1 0-9z"/><polygon fill="#D21034" points="21.5,9.6 22.2,11.5 24.2,11.5 22.6,12.7 23.2,14.6 21.5,13.4 19.8,14.6 20.4,12.7 18.8,11.5 20.8,11.5"/></svg>`
+        };
+
+        /**
+         * DICTIONNAIRE DE TRADUCTION COMPLET (FRANÇAIS, ANGLAIS, ARABE)
+         */
+        const I18N = {
+            fr: {
+                dir: 'ltr',
+                code: 'FR',
+                flag: 'ca',
+                pageTitle: 'OptiCore — Cœur de la Fibre Optique',
+                brandSubtitle: 'Architecture Photonique',
+                tirLabel: 'Réflexion Totale Interne :',
+                pulseBtn: 'Impulsion Laser',
+                heroBadge: 'Coupe Transversale Interactive • Silice Pure',
+                heroTitleHtml: 'Au Cœur de la <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-pink-500 bg-clip-text text-transparent">Lumière</span>',
+                heroSubtitle: 'Explorez les six piliers de notre infrastructure optique. Survolez un secteur pour exciter le faisceau ou cliquez pour analyser le module.',
+                svgJacket: 'Gaine de Protection (250 µm)',
+                svgCladding: 'Gaine Optique • n₂ = 1.444',
+                coreCenter: 'Cœur • n₁',
+                coreTitleTooltip: 'Cliquer pour stimuler le cœur optique',
+                closeDialogAria: 'Fermer la boîte de dialogue',
+                footerCopyright: 'Decembre © 2026 <span class="text-slate-300 font-medium">Conçu et Développé par ABDELHAKEM Mohammed,Freelancer Developer.</span> — Propagation à la vitesse de la lumière.',
+                footerCoreIndex: 'Indice cœur',
+                footerAtten: 'Atténuation',
+                topics: {
+                    1: 'Historique',
+                    2: 'Matériel',
+                    3: 'Simulation',
+                    4: 'Bilan',
+                    5: 'Quizz',
+                    6: 'Progrès'
+                }
+            },
+            en: {
+                dir: 'ltr',
+                code: 'EN',
+                flag: 'us',
+                pageTitle: 'OptiCore — Optical Fiber Core',
+                brandSubtitle: 'Photonic Architecture',
+                tirLabel: 'Total Internal Reflection:',
+                pulseBtn: 'Laser Pulse',
+                heroBadge: 'Interactive Cross-Section • Pure Silica',
+                heroTitleHtml: 'At the Core of <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-pink-500 bg-clip-text text-transparent">Light</span>',
+                heroSubtitle: 'Explore the six pillars of our optical infrastructure. Hover over a sector to excite the beam or click to inspect the module.',
+                svgJacket: 'Protective Buffer Jacket (250 µm)',
+                svgCladding: 'Optical Cladding • n₂ = 1.444',
+                coreCenter: 'Core • n₁',
+                coreTitleTooltip: 'Click to stimulate the optical core',
+                closeDialogAria: 'Close dialog',
+                footerCopyright: 'December © 2026 <span class="text-slate-300 font-medium">Designed & Deleoped by ABDELHAKEM Mohammed,Freelancer Developer.</span> — Propagating at the speed of light.',
+                footerCoreIndex: 'Core index',
+                footerAtten: 'Attenuation',
+                topics: {
+                    1: 'History',
+                    2: 'Hardware',
+                    3: 'Simulation',
+                    4: 'Link Budget',
+                    5: 'Quiz',
+                    6: 'Progress'
+                }
+            },
+            ar: {
+                dir: 'rtl',
+                code: 'AR',
+                flag: 'dz',
+                pageTitle: 'OptiCore — قلب الألياف البصرية',
+                brandSubtitle: 'الهندسة الفوتونية',
+                tirLabel: 'الانعكاس الداخلي الكلي:',
+                pulseBtn: 'نبضة ليزر',
+                heroBadge: 'مقطع عرضي تفاعلي • سيليكا نقية',
+                heroTitleHtml: 'في قلب <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-pink-500 bg-clip-text text-transparent">الضوء</span>',
+                heroSubtitle: 'استكشف الركائز الست لبنيتنا البصرية. مرر المؤشر فوق أي قطاع لتحفيز الشعاع أو انقر لفتح الوحدة.',
+                svgJacket: 'الغلاف الواقي الخارجي (250 µm)',
+                svgCladding: 'الغلاف البصري • n₂ = 1.444',
+                coreCenter: 'القلب • n₁',
+                coreTitleTooltip: 'انقر لتحفيز قلب الليف البصري',
+                closeDialogAria: 'إغلاق نافذة الحوار',
+                footerCopyright: '© 2026 <span class="text-slate-300 font-medium">تصميم و تطوير من طرف عبد الحاكم محمد، مطور مستقل</span> — الانتشار بسرعة الضوء.',
+                footerCoreIndex: 'معامل انكسار القلب',
+                footerAtten: 'التوهين',
+                topics: {
+                    1: 'التاريخ',
+                    2: 'المعدات',
+                    3: 'المحاكاة',
+                    4: 'الميزانية البصرية',
+                    5: 'الاختبار',
+                    6: 'التقدم'
+                }
+            }
+        };
+
+        let currentLang = 'fr';
+
         /**
          * DONNÉES DES 6 RUBRIQUES DISPOSÉES RADIALEMENT AUTOUR DU NOYAU
          */
@@ -264,136 +357,47 @@
             {
                 id: 1,
                 number: "01",
-                title: "Historique",
-                shortTitle: "Technologie",
                 angle: -90, // Haut (12h)
-                color: "#00f3ff", // Cyan néon
-                tailwindAccent: "cyan",
-                wavelength: "1550 nm • Monomode G.652.D",
-                description: "Au centre de chaque brin de silice ultra-pure de 9 microns, la lumière voyage par réflexion totale interne sans perte électromagnétique. Notre architecture photonique exploite le multiplexage en longueur d'onde dense (DWDM) pour multiplier la capacité de chaque cœur optique.",
-                metrics: [
-                    { label: "Diamètre du cœur", value: "9 µm (Monomode)" },
-                    { label: "Pureté silice", value: "99.9999%" }
-                ],
-                features: [
-                    "Guidage optique par gradient d'indice haute précision",
-                    "Immunité totale aux interférences électromagnétiques (EMI)",
-                    "Multiplexage DWDM jusqu'à 96 canaux simultanés"
-                ],
-                ctaText: "Télécharger la fiche technique",
-                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>`
+                color: "#00f3ff",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
             },
             {
                 id: 2,
                 number: "02",
-                title: "Matériel",
-                shortTitle: "Déploiement",
                 angle: -30, // Haut-Droite (2h)
-                color: "#38bdf8", // Bleu ciel électrique
-                tailwindAccent: "sky",
-                wavelength: "1310 nm / 1490 nm • FTTH & Backbone",
-                description: "De la dorsale transcontinentale jusqu'au raccordement dernier kilomètre (FTTH/FTTO), nos équipes déploient des infrastructures résilientes en anneaux redondants, souterraines et aériennes, garantissant une continuité de service absolue.",
-                metrics: [
-                    { label: "Linéaire déployé", value: "48 500 km" },
-                    { label: "Disponibilité SLA", value: "99.995%" }
-                ],
-                features: [
-                    "Architecture en anneaux sécurisés avec bascule < 50 ms",
-                    "Micro-tranchées écologiques et génie civil haute densité",
-                    "Épissurage par fusion haute précision (< 0.02 dB)"
-                ],
-                ctaText: "Consulter la carte de couverture",
-                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+                color: "#38bdf8",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>`
             },
             {
                 id: 3,
                 number: "03",
-                title: "Simulation",
-                shortTitle: "Performance",
                 angle: 30, // Bas-Droite (4h)
-                color: "#818cf8", // Indigo électrique
-                tailwindAccent: "indigo",
-                wavelength: "400G / 800G Cohérent • Ultra-Faible Latence",
-                description: "Libérez le plein potentiel de vos flux critiques grâce à des débits symétriques multi-térabits et une latence proche de la limite physique de la lumière dans le verre (~5 µs/km). Idéal pour le Cloud, l'IA distribuée et le trading haute fréquence.",
-                metrics: [
-                    { label: "Capacité par paire", value: "Jusqu'à 25.6 Tbps" },
-                    { label: "Latence optique", value: "4.9 µs / km" }
-                ],
-                features: [
-                    "Débits symétriques garantis sans contention",
-                    "Transpondeurs optiques cohérents 400G et 800G",
-                    "Gigue (jitter) quasi nulle pour le temps réel critique"
-                ],
-                ctaText: "Tester l'éligibilité très haut débit",
+                color: "#818cf8",
                 icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>`
             },
             {
                 id: 4,
                 number: "04",
-                title: "Bilan",
-                shortTitle: "Diagnostic",
                 angle: 90, // Bas (6h)
-                color: "#c084fc", // Violet néon
-                tailwindAccent: "purple",
-                wavelength: "1625 nm • Réflectométrie OTDR",
-                description: "Supervision proactive 24/7 par réflectométrie optique temporelle (OTDR) et capteurs acoustiques distribués (DAS). Chaque micro-courbure, contrainte mécanique ou tentative d'intrusion est localisée au mètre près avant toute coupure.",
-                metrics: [
-                    { label: "Précision OTDR", value: "± 0.5 mètre" },
-                    { label: "Temps d'intervention", value: "< 2 heures" }
-                ],
-                features: [
-                    "Monitoring continu hors-bande à 1625 nm sans interruption",
-                    "Détection prédictive par intelligence artificielle",
-                    "Centre d'opérations réseau (NOC) astreinte 24h/24, 7j/7"
-                ],
-                ctaText: "Lancer un diagnostic virtuel",
+                color: "#c084fc",
                 icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>`
             },
             {
                 id: 5,
                 number: "05",
-                title: "Quizz",
-                shortTitle: "Solutions",
                 angle: 150, // Bas-Gauche (8h)
-                color: "#f43f5e", // Magenta / Rose néon
-                tailwindAccent: "rose",
-                wavelength: "Fibre Noire • Wavelengths • Cloud Connect",
-                description: "Des offres sur mesure conçues pour les opérateurs, datacenters, industries 4.0 et collectivités : location de fibre noire dédiée, longueurs d'onde managées, interconnexion de datacenters (DCI) et chiffrement quantique QKD.",
-                metrics: [
-                    { label: "Datacenters reliés", value: "+120 Tier III/IV" },
-                    { label: "Chiffrement", value: "AES-256 & QKD" }
-                ],
-                features: [
-                    "Fibre Noire (Dark Fiber) : contrôle total de vos équipements",
-                    "Interconnexion Datacenter (DCI) haute sécurité",
-                    "Protection physique par détection d'atténuation anormale"
-                ],
-                ctaText: "Configurer une offre sur mesure",
-                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>`
+                color: "#f43f5e",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
             },
             {
                 id: 6,
                 number: "06",
-                title: "Progrés",
-                shortTitle: "Contact",
                 angle: -150, // Haut-Gauche (10h)
-                color: "#00f3ff", // Cyan électrique
-                tailwindAccent: "cyan",
-                wavelength: "Freelance Web Developper • Expert Access Network Design & Planning",
-                description: "Expert en Etude des Reseaux FTTH.",
-                metrics: [
-                    { label: "Experience", value: "+20 années dans le secteur des Télécom" },
-                    { label: "Scénario", value: "Developpement nouveau site ou Modernisation du Cuivre en Fibre" }
-                ],
-                features: [
-                    "...actue",
-                    ".....",
-                    "Contact: +213 (06)60 76 04 06"
-                ],
-                ctaText: "Envoyer une impulsion de contact",
-                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>`
+                color: "#00f3ff",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>`
             }
         ];
+
         // État global de l'application
         let hoveredTopicId = null;
         let activeTopicId = null;
@@ -406,7 +410,6 @@
         const mobileQuickNav = document.getElementById('mobileQuickNav');
         const detailOverlay = document.getElementById('detailOverlay');
         const detailPanel = document.getElementById('detailPanel');
-        const panelToast = document.getElementById('panelToast');
 
         /**
          * 1. INITIALISATION DU SCHÉMA RADIAL SVG & DES 6 BOUTONS ORBITAUX
@@ -508,9 +511,9 @@
                             ${topic.icon}
                         </div>
                     </div>
-                    <div class="mt-2 px-2.5 py-1 rounded-full bg-[#050814]/90 border border-slate-800/90 group-hover:border-cyan-400/50 backdrop-blur-md shadow-lg transition-all max-w-[115px] sm:max-w-[155px]">
-                        <span class="block text-[10px] sm:text-xs font-medium text-slate-200 group-hover:text-white truncate">
-                            ${topic.title}
+                    <div class="mt-2 px-2.5 py-1 rounded-full bg-[#050814]/90 border border-slate-800/90 group-hover:border-cyan-400/50 backdrop-blur-md shadow-lg transition-all max-w-[125px] sm:max-w-[165px]">
+                        <span id="node-label-${topic.id}" class="block text-[10px] sm:text-xs font-medium text-slate-200 group-hover:text-white truncate">
+                            ${I18N[currentLang].topics[topic.id]}
                         </span>
                     </div>
                 `;
@@ -525,10 +528,10 @@
                 // Ajout dans la grille mobile secondaire
                 const mobileBtn = document.createElement('button');
                 mobileBtn.setAttribute('type', 'button');
-                mobileBtn.className = "flex items-center gap-2.5 p-3 rounded-xl bg-[#091026]/90 border border-slate-800 hover:border-cyan-400/50 text-left transition-all active:scale-95";
+                mobileBtn.className = "flex items-center gap-2.5 p-3 rounded-xl bg-[#091026]/90 border border-slate-800 hover:border-cyan-400/50 text-start transition-all active:scale-95";
                 mobileBtn.innerHTML = `
                     <span class="font-mono text-xs font-bold px-2 py-1 rounded-lg bg-slate-900" style="color: ${topic.color}">${topic.number}</span>
-                    <span class="text-xs font-medium text-slate-200 leading-tight">${topic.title}</span>
+                    <span id="mobile-label-${topic.id}" class="text-xs font-medium text-slate-200 leading-tight">${I18N[currentLang].topics[topic.id]}</span>
                 `;
                 mobileBtn.addEventListener('click', () => openTopicPanel(topic.id));
                 mobileQuickNav.appendChild(mobileBtn);
@@ -536,56 +539,154 @@
         }
 
         /**
-         * 2. INTERACTIVITÉ DES FAISCEAUX LASER AU SURVOL
+         * 1B. GESTION DU SÉLECTEUR DE LANGUE & TRADUCTION RÉELLE
+         */
+        function initLanguageSelector() {
+            // Injecter les SVG des drapeaux dans le menu
+            document.querySelectorAll('[data-flag]').forEach(el => {
+                const flagKey = el.getAttribute('data-flag');
+                if (FLAG_SVGS[flagKey]) {
+                    el.innerHTML = FLAG_SVGS[flagKey];
+                }
+            });
+
+            const langMenuBtn = document.getElementById('langMenuBtn');
+            const langDropdownMenu = document.getElementById('langDropdownMenu');
+            const langChevron = document.getElementById('langChevron');
+
+            langMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = langDropdownMenu.classList.contains('hidden');
+                langDropdownMenu.classList.toggle('hidden', !isHidden);
+                langMenuBtn.setAttribute('aria-expanded', String(isHidden));
+                langChevron.classList.toggle('rotate-180', isHidden);
+            });
+
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const selectedLang = btn.getAttribute('data-lang');
+                    setLanguage(selectedLang);
+                    langDropdownMenu.classList.add('hidden');
+                    langMenuBtn.setAttribute('aria-expanded', 'false');
+                    langChevron.classList.remove('rotate-180');
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!document.getElementById('langDropdownContainer').contains(e.target)) {
+                    langDropdownMenu.classList.add('hidden');
+                    langMenuBtn.setAttribute('aria-expanded', 'false');
+                    langChevron.classList.remove('rotate-180');
+                }
+            });
+        }
+
+        function setLanguage(lang) {
+            if (!I18N[lang]) return;
+            currentLang = lang;
+            const t = I18N[lang];
+
+            // Direction et attribut langue du document
+            document.documentElement.lang = lang;
+            document.documentElement.dir = t.dir;
+            document.title = t.pageTitle;
+
+            // Bouton actif du sélecteur (Drapeau + Code)
+            document.getElementById('currentFlagIcon').innerHTML = FLAG_SVGS[t.flag];
+            document.getElementById('currentLangCode').textContent = t.code;
+
+            // Mise en évidence de l'option sélectionnée dans le menu
+            document.querySelectorAll('.lang-option').forEach(opt => {
+                const isCurrent = opt.getAttribute('data-lang') === lang;
+                opt.classList.toggle('bg-cyan-500/15', isCurrent);
+                opt.classList.toggle('text-cyan-300', isCurrent);
+            });
+
+            // Traduction de l'en-tête et du héros
+            document.getElementById('brandSubtitle').textContent = t.brandSubtitle;
+            document.getElementById('tirLabel').textContent = t.tirLabel;
+            document.getElementById('pulseBtnText').textContent = t.pulseBtn;
+            document.getElementById('heroBadgeText').textContent = t.heroBadge;
+            document.getElementById('heroTitle').innerHTML = t.heroTitleHtml;
+            document.getElementById('heroSubtitle').textContent = t.heroSubtitle;
+
+            // Traduction du schéma SVG & cœur optique
+            document.getElementById('svgJacketLabel').textContent = t.svgJacket;
+            document.getElementById('svgCladdingLabel').textContent = t.svgCladding;
+            document.getElementById('coreCenterLabel').textContent = t.coreCenter;
+            document.getElementById('coreCenterTrigger').setAttribute('title', t.coreTitleTooltip);
+            document.getElementById('closePanelBtn').setAttribute('aria-label', t.closeDialogAria);
+
+            // Traduction des 6 rubriques (nœuds orbitaux + grille mobile)
+            FIBER_TOPICS.forEach(topic => {
+                const translatedName = t.topics[topic.id];
+                const nodeLabel = document.getElementById(`node-label-${topic.id}`);
+                const mobileLabel = document.getElementById(`mobile-label-${topic.id}`);
+                if (nodeLabel) nodeLabel.textContent = translatedName;
+                if (mobileLabel) mobileLabel.textContent = translatedName;
+            });
+
+            // Si une boîte de dialogue est ouverte, mettre à jour son titre immédiatement
+            if (activeTopicId && t.topics[activeTopicId]) {
+                document.getElementById('panelTitle').textContent = t.topics[activeTopicId];
+            }
+
+            // Traduction du pied de page
+            document.getElementById('footerCopyright').innerHTML = t.footerCopyright;
+            document.getElementById('footerCoreIndexLabel').textContent = t.footerCoreIndex;
+            document.getElementById('footerAttenLabel').textContent = t.footerAtten;
+        }
+
+        /**
+         * 2. GESTION DE LA SURBRILLANCE DES FAISCEAUX LASER
          */
         function highlightBeam(topicId) {
             hoveredTopicId = topicId;
-            FIBER_TOPICS.forEach((t) => {
+            FIBER_TOPICS.forEach(t => {
+                const isTarget = t.id === topicId || t.id === activeTopicId;
                 const glow = document.getElementById(`beam-glow-${t.id}`);
                 const core = document.getElementById(`beam-core-${t.id}`);
                 const port = document.getElementById(`beam-port-${t.id}`);
-                const btn = document.getElementById(`node-btn-${t.id}`);
 
-                if (t.id === topicId) {
-                    glow.setAttribute("stroke-width", "18");
-                    glow.setAttribute("stroke-opacity", "0.45");
-                    core.setAttribute("stroke-width", "3.5");
-                    core.setAttribute("stroke-opacity", "1");
-                    core.removeAttribute("stroke-dasharray");
-                    port.setAttribute("r", "7");
-                    port.setAttribute("fill", t.color);
-                    btn.classList.add("z-40");
-                } else {
-                    glow.setAttribute("stroke-opacity", "0.05");
-                    core.setAttribute("stroke-opacity", "0.25");
+                if (glow && core && port) {
+                    glow.setAttribute("stroke-opacity", isTarget ? "0.45" : "0.06");
+                    glow.setAttribute("stroke-width", isTarget ? "14" : "6");
+                    core.setAttribute("stroke-opacity", isTarget ? "1" : "0.25");
+                    core.setAttribute("stroke-width", isTarget ? "3" : "1.5");
+                    port.setAttribute("r", isTarget ? "6.5" : "4");
+                    port.setAttribute("fill", isTarget ? t.color : "#050814");
                 }
             });
+
+            // Émettre une impulsion lumineuse immédiate vers la rubrique survolée
+            const topic = FIBER_TOPICS.find(t => t.id === topicId);
+            if (topic) {
+                const rad = (topic.angle * Math.PI) / 180;
+                radialPulses.push(new RadialPulse(rad, topic.color));
+            }
         }
 
         function resetBeamHighlight() {
             hoveredTopicId = null;
-            FIBER_TOPICS.forEach((t) => {
+            FIBER_TOPICS.forEach(t => {
+                const isSelected = t.id === activeTopicId;
                 const glow = document.getElementById(`beam-glow-${t.id}`);
                 const core = document.getElementById(`beam-core-${t.id}`);
                 const port = document.getElementById(`beam-port-${t.id}`);
-                const btn = document.getElementById(`node-btn-${t.id}`);
 
-                const isSelected = activeTopicId === t.id;
-                glow.setAttribute("stroke-width", isSelected ? "14" : "8");
-                glow.setAttribute("stroke-opacity", isSelected ? "0.35" : "0.12");
-                core.setAttribute("stroke-width", isSelected ? "3" : "2");
-                core.setAttribute("stroke-opacity", isSelected ? "0.95" : "0.55");
-                if (!isSelected) {
-                    core.setAttribute("stroke-dasharray", "6 4");
+                if (glow && core && port) {
+                    glow.setAttribute("stroke-opacity", isSelected ? "0.4" : "0.12");
+                    glow.setAttribute("stroke-width", isSelected ? "12" : "8");
+                    core.setAttribute("stroke-opacity", isSelected ? "0.95" : "0.55");
+                    core.setAttribute("stroke-width", isSelected ? "2.5" : "2");
+                    port.setAttribute("r", isSelected ? "6" : "4.5");
+                    port.setAttribute("fill", isSelected ? t.color : "#050814");
                 }
-                port.setAttribute("r", isSelected ? "6" : "4.5");
-                port.setAttribute("fill", isSelected ? t.color : "#050814");
-                btn.classList.remove("z-40");
             });
         }
 
         /**
-         * 3. GESTION DU PANNEAU DE DÉTAILS DE CHAQUE RUBRIQUE
+         * 3. GESTION DE LA BOÎTE DE DIALOGUE VIDE DE CHAQUE RUBRIQUE
          */
         function openTopicPanel(topicId) {
             const topic = FIBER_TOPICS.find(t => t.id === topicId);
@@ -593,76 +694,36 @@
 
             activeTopicId = topicId;
             resetBeamHighlight();
-            panelToast.classList.add('hidden');
 
-            // Mise à jour du contenu du panneau
-            document.getElementById('panelBadge').textContent = `Secteur Optique ${topic.number} / 06`;
-            document.getElementById('panelBadge').style.color = topic.color;
-            document.getElementById('panelTitle').textContent = topic.title;
-            document.getElementById('panelWavelength').textContent = topic.wavelength;
-            document.getElementById('panelWavelength').style.color = topic.color;
-            document.getElementById('panelDescription').textContent = topic.description;
-            
+            // Mise à jour minimaliste : titre traduit et style lumineux correspondant à la rubrique
+            document.getElementById('panelTitle').textContent = I18N[currentLang].topics[topic.id];
+
             const iconBox = document.getElementById('panelIconBox');
             iconBox.innerHTML = topic.icon;
             iconBox.style.color = topic.color;
             iconBox.style.borderColor = `${topic.color}66`;
-            iconBox.style.boxShadow = `0 0 20px ${topic.color}33`;
+            iconBox.style.boxShadow = `0 0 18px ${topic.color}33`;
 
-            document.getElementById('panelPulseDot').style.backgroundColor = topic.color;
+            detailPanel.style.borderColor = `${topic.color}4D`;
+            detailPanel.style.boxShadow = `0 0 50px ${topic.color}26`;
             document.getElementById('panelTopGlow').style.background = `linear-gradient(90deg, transparent, ${topic.color}, transparent)`;
 
-            // Métriques
-            const metricsContainer = document.getElementById('panelMetrics');
-            metricsContainer.innerHTML = topic.metrics.map(m => `
-                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/90">
-                    <div class="text-[11px] text-slate-400 uppercase tracking-wider mb-1">${m.label}</div>
-                    <div class="font-display font-bold text-base sm:text-lg text-white">${m.value}</div>
-                </div>
-            `).join('');
+            // S'assurer que la zone de contenu reste vide
+            document.getElementById('dialogEmptyBody').innerHTML = '';
 
-            // Liste des spécifications
-            const featuresContainer = document.getElementById('panelFeatures');
-            featuresContainer.innerHTML = topic.features.map(f => `
-                <li class="flex items-start gap-2.5">
-                    <span class="mt-1 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${topic.color}; box-shadow: 0 0 8px ${topic.color};"></span>
-                    <span>${f}</span>
-                </li>
-            `).join('');
-
-            // Bouton d'action
-            const ctaBtn = document.getElementById('actionCtaBtn');
-            ctaBtn.textContent = topic.ctaText;
-            ctaBtn.onclick = () => {
-                triggerLaserBoost();
-                panelToast.textContent = `✓ Requête « ${topic.shortTitle} » transmise via le cœur optique à 200 000 km/s.`;
-                panelToast.classList.remove('hidden');
-            };
-
-            // Affichage animé
+            // Affichage animé de la modale
             detailOverlay.classList.remove('opacity-0', 'pointer-events-none');
-            detailPanel.classList.remove('translate-x-12');
+            detailPanel.classList.remove('scale-95');
+            detailPanel.classList.add('scale-100');
         }
 
         function closeTopicPanel() {
             activeTopicId = null;
             resetBeamHighlight();
             detailOverlay.classList.add('opacity-0', 'pointer-events-none');
-            detailPanel.classList.add('translate-x-12');
+            detailPanel.classList.remove('scale-100');
+            detailPanel.classList.add('scale-95');
         }
-
-        // Navigation précédent / suivant dans le panneau
-        document.getElementById('prevTopicBtn').addEventListener('click', () => {
-            if (!activeTopicId) return;
-            const prevId = activeTopicId === 1 ? FIBER_TOPICS.length : activeTopicId - 1;
-            openTopicPanel(prevId);
-        });
-
-        document.getElementById('nextTopicBtn').addEventListener('click', () => {
-            if (!activeTopicId) return;
-            const nextId = activeTopicId === FIBER_TOPICS.length ? 1 : activeTopicId + 1;
-            openTopicPanel(nextId);
-        });
 
         document.getElementById('closePanelBtn').addEventListener('click', closeTopicPanel);
         detailOverlay.addEventListener('click', (e) => {
@@ -849,6 +910,8 @@
         // Démarrage au chargement complet de la fenêtre
         window.onload = function () {
             initRadialSystem();
+            initLanguageSelector();
+            setLanguage('fr');
             resizeCanvas();
             for (let i = 0; i < 65; i++) {
                 photons.push(new Photon());

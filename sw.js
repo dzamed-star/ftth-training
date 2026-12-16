@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne : réseau d'abord, copie locale si pas de connexion.
-const CACHE = "ftth-v29";
+const CACHE = "ftth-v30";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "fibres.js", "histoire.js", "otdr.js", "materiel.js", "flag-us.svg", "flag-dz.svg", "flag-fr.svg", "olt.svg", "ont.svg", "bng.svg", "alimentation.svg",
   "coupleur.svg", "cable.svg", "odf.svg", "pbo.svg", "connectique.svg", "monomode.svg", "multimode.svg", "cable_souterrain.svg", "cable_aerien.svg", "cable_interieur.svg", "sc_apc.svg", "sc_upc.svg", "lc.svg", "fc.svg", "st.svg", 
   "i18n.js", "questions.js", "questions.en.js",
@@ -14,9 +14,9 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return; // jamais de contenu tiers dans le cache
   e.respondWith(fetch(e.request).then(r => {
-    if (r.ok) { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); }
+    if (r.ok && r.type === "basic") { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
