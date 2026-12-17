@@ -1,6 +1,8 @@
 // Textes de l'interface. Les {mots} sont remplacés par des valeurs.
 const TEXTES = {
   fr: {
+    c_laser: "Envoyer une impulsion laser",
+    c_astuce: "Touchez le cœur pour envoyer une impulsion laser.",
     c_titre: "Au cœur de la fibre",
     c_d_simu: "Quantités, notes de calcul, devis",
     c_d_bilan: "Budget optique, mesure OTDR",
@@ -201,6 +203,8 @@ const TEXTES = {
     parfait: "Sans faute, bravo !", accueil: "Retour à l'accueil", pied: "Projet open source — licence MIT"
   },
   en: {
+    c_laser: "Fire a laser pulse",
+    c_astuce: "Tap the core to fire a laser pulse.",
     c_titre: "At the core of fiber",
     c_d_simu: "Quantities, calculation notes, quotes",
     c_d_bilan: "Optical budget, OTDR check",
@@ -401,6 +405,8 @@ const TEXTES = {
     parfait: "Perfect score, well done!", accueil: "Back to home", pied: "Open source project — MIT license"
   },
   ar: {
+    c_laser: "إطلاق نبضة ليزر",
+    c_astuce: "المس القلب لإطلاق نبضة ليزر.",
     c_titre: "في قلب الليف الضوئي",
     c_d_simu: "الكميات ومذكرات الحساب والكشوف",
     c_d_bilan: "الميزانية البصرية وقياس OTDR",

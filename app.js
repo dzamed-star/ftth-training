@@ -479,6 +479,7 @@ function changerLangue(code) {
   $("drapeau").src = { en: "flag-us.svg", ar: "flag-dz.svg", fr: "flag-fr.svg" }[langue];
   majBoutonSombre();
   $("btn-info").setAttribute("aria-label", t("concepteur"));
+  $("noyau").setAttribute("aria-label", t("c_laser"));
   horloge();
   ouvrir("coeur"); // changer de langue ramène à la page d'accueil
 }
@@ -529,6 +530,15 @@ $("btn-suivant").onclick = suivant;
 $("btn-quitter").onclick = accueil;
 $("btn-accueil").onclick = accueil;
 $("btn-home").onclick = () => ouvrir("coeur");
+// Impulsion laser au centre du cœur de la fibre (clic, toucher ou clavier)
+let finTir = 0;
+const tirer = () => {
+  const n = $("noyau");
+  n.classList.remove("tir"); void n.getBoundingClientRect(); n.classList.add("tir");
+  clearTimeout(finTir); finTir = setTimeout(() => n.classList.remove("tir"), 1200);
+};
+$("noyau").onclick = tirer;
+$("noyau").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tirer(); } };
 document.querySelectorAll("#onglets button, .sous-onglets button, .hero + .phares2 button[data-page], .autres button[data-page]").forEach(b => b.onclick = () => ouvrir(b.dataset.page));
 $("btn-info").onclick = () => $("info").showModal();
 // Un toucher en dehors de la fiche la ferme
