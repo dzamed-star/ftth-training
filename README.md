@@ -23,7 +23,7 @@ No backend, no tracking, no external scripts; strict Content Security Policy; lo
 - Fiber-core home page (Simulation and Link test first); SRO sizing by splitter capacity (48/144/288 FO = 6/18/36 splitters, 83.33% fill)
 - Maximum optical budget by SFP class (B+, C+, D/C++) and distance of the farthest home, with the allowed ONT thresholds
 - History of optical fiber (1841 to today), told simply, in 3 languages
-- Optical link validation (acceptance index 0 to 5) against the target optical budget, with OTDR import: import a SOR (Telcordia SR-4731 v2) or CSV/TXT file, or type the measured values; the file never leaves the device
+- Optical link validation (acceptance index 0 to 5) against the target optical budget, with OTDR import: import a SOR (Telcordia SR-4731, the standard exported by EXFO, VIAVI, Anritsu, Yokogawa, Fluke Networks, INNO, AFL and Wavetek; brand detected from the file; v1 read on a best-effort basis) or CSV/TXT file, or type the measured values; the file never leaves the device. Proprietary formats (TRC, FLW, OFP, MSOR, PDF) must first be exported to SOR. Built-in OTDR viewer: zoom, pan, overview map, numbered events, cursors A/B (ΔL, ΔP, dB/km), calculated curve overlay
 - Live date and time banner in the header
 - Works estimate (CANALISATION civil works and ODN copper-to-fiber replacement) with editable unit prices
 

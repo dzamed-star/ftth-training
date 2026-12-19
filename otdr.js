@@ -1,4 +1,4 @@
-// Lecture d'une mesure OTDR (SOR Telcordia SR-4731 v2, CSV/TXT) et comparaison au budget optique calculé.
+// Lecture d'une mesure OTDR (SOR Telcordia SR-4731 v2 et, au mieux, v1 ; CSV/TXT) et comparaison au budget optique calculé.
 // Tout se passe dans le navigateur : le fichier n'est jamais envoyé.
 const C_KM_S = 299792.458; // vitesse de la lumière dans le vide (km/s)
 const SEUIL_PERTE = 0.5, SEUIL_REFL = -35, MARGE = 3;
@@ -50,6 +50,11 @@ function indiceAcceptation(perte, T, alertes, BM) {
   return i;
 }
 
+// Marques reconnues d'après les textes du fabricant inscrits dans le fichier SOR (tous exportent le même standard Telcordia)
+const MARQUES = [["Wavetek", /wavetek/i], ["VIAVI", /viavi|jdsu|jds uniphase|acterna/i], ["EXFO", /exfo/i], ["Anritsu", /anritsu/i], ["Yokogawa", /yokogawa/i],
+  ["Fluke Networks", /fluke|optifiber/i], ["INNO", /\binno\b/i], ["AFL", /\bafl\b|noyes/i]];
+function marqueDe(...textes) { const s = textes.filter(Boolean).join(" "); const m = MARQUES.find(([, r]) => r.test(s)); return m ? m[0] : ""; }
+
 const mediane = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 
 // ---------- SOR ----------
@@ -63,28 +68,43 @@ function lireSOR(buf) {
   const u32 = () => { const v = dv.getUint32(p, true); p += 4; return v; };
   const i32 = () => { const v = dv.getInt32(p, true); p += 4; return v; };
 
-  if (u8.length < 20 || fixe(3) !== "Map" || u8[3] !== 0) throw new Error("sor");
-  p = 4; u16();
-  const tailleMap = u32(), nBlocs = u16() - 1;
-  const blocs = {}; let debut = tailleMap;
-  for (let i = 0; i < nBlocs; i++) { const nom = cstr(), ver = u16(), taille = u32(); blocs[nom] = { debut, taille, ver }; debut += taille; }
+  if (u8.length < 20) throw new Error("sor");
+  const blocs = {}; let v1 = false;
+  if (fixe(3) === "Map" && u8[3] === 0) {
+    p = 4; u16();
+    const tailleMap = u32(), nBlocs = u16() - 1; let debut = tailleMap;
+    for (let i = 0; i < nBlocs; i++) { const nom = cstr(), ver = u16(), taille = u32(); blocs[nom] = { debut, taille, ver }; debut += taille; }
+  } else {
+    // SOR version 1 (Bellcore 1.0) : pas de table des blocs, on repère les blocs par leur nom (lecture au mieux, non validée sur fichier réel)
+    v1 = true; const txt = new TextDecoder("latin1").decode(u8);
+    ["GenParams", "SupParams", "FxdParams", "KeyEvents", "DataPts"].forEach(nom => { const i = txt.indexOf(nom + "\0"); if (i >= 0) blocs[nom] = { debut: i, ver: 1 }; });
+    if (!blocs.FxdParams || !blocs.DataPts) throw new Error("sor");
+  }
   const aller = nom => { const b = blocs[nom]; if (!b || b.debut >= u8.length) return false; p = b.debut; cstr(); return true; };
   const essai = f => { try { return f(); } catch (e) { return null; } };
 
   // Paramètres fixes : longueur d'onde, durée d'impulsion, indice de groupe
   if (!aller("FxdParams")) throw new Error("sor");
-  const fx = {};
-  fx.date = u32(); fx.unite = fixe(2); fx.lambda = u16() / 10; p += 8;
-  const nPW = u16(); fx.pw = []; fx.esp = []; fx.npts = [];
-  for (let i = 0; i < nPW; i++) fx.pw.push(u16());
-  for (let i = 0; i < nPW; i++) fx.esp.push(u32());
-  for (let i = 0; i < nPW; i++) fx.npts.push(u32());
-  fx.ior = u32() / 100000;
-  if (!(fx.ior > 1 && fx.ior < 2)) fx.ior = 1.4682;
+  const debutFx = p;
+  const lireFx = saut => {
+    p = debutFx; const f = {};
+    f.date = u32(); f.unite = fixe(2); f.lambda = u16() / 10; p += saut;
+    const nPW = u16(); if (!(nPW >= 1 && nPW <= 20) || !(f.lambda > 400 && f.lambda < 1700)) throw new Error("sor");
+    f.pw = []; f.esp = []; f.npts = [];
+    for (let i = 0; i < nPW; i++) f.pw.push(u16());
+    for (let i = 0; i < nPW; i++) f.esp.push(u32());
+    for (let i = 0; i < nPW; i++) f.npts.push(u32());
+    f.ior = u32() / 100000;
+    if (!(f.ior > 1 && f.ior < 2)) f.ior = 1.4682;
+    return f;
+  };
+  let fx; try { fx = lireFx(8); } catch (e) { if (!v1) throw e; fx = lireFx(0); }
 
   const info = { lambda: fx.lambda, impulsion: fx.pw[0], date: fx.date ? new Date(fx.date * 1000) : null };
-  if (aller("SupParams")) essai(() => { info.fabricant = cstr(); info.modele = cstr(); });
+  if (aller("SupParams")) essai(() => { info.fabricant = cstr(); info.modele = cstr(); cstr(); info.module = cstr(); });
   if (aller("GenParams")) essai(() => { fixe(2); info.cable = cstr(); info.fibre = cstr(); });
+  info.marque = marqueDe(info.fabricant, info.modele, info.module) || info.fabricant || "";
+  info.v1 = v1;
 
   // Courbe
   if (!aller("DataPts")) throw new Error("sor");
@@ -96,15 +116,16 @@ function lireSOR(buf) {
   const k = sf * 1e-6; // dB par unité
 
   // Événements
-  const evts = []; let perteFichier = NaN;
+  const evts = []; let perteFichier = NaN, orl = NaN;
   if (aller("KeyEvents")) essai(() => {
     const ne = Math.min(u16(), 2000);
     for (let i = 0; i < ne; i++) {
-      u16(); const t1 = u32(); i16(); const spl = i16() / 1000, refl = i32() / 1000, type = fixe(8);
+      u16(); const t1 = u32(), att = i16() / 1000, spl = i16() / 1000, refl = i32() / 1000, type = fixe(8);
       u32(); u32(); u32(); u32(); const pic = u32(); cstr();
-      evts.push({ km: t1 * 1e-10 * C_KM_S / fx.ior, pic, reflectif: type[0] !== "0", perte: spl, refl });
+      evts.push({ km: t1 * 1e-10 * C_KM_S / fx.ior, pic, reflectif: type[0] !== "0", perte: spl, refl, att });
     }
     perteFichier = i32() / 1000;
+    u32(); u32(); const o = u16() / 1000; if (o > 0 && o < 100) orl = o;
   });
   if (evts.length) evts[evts.length - 1].fin = true;
 
@@ -133,12 +154,21 @@ function lireSOR(buf) {
   const longueur = evts.length ? evts[evts.length - 1].km : n * dx;
   const iDeb = Math.min(n - 1, Math.max(0, Math.round((longueur * 0.03 - x0) / dx)));
   const ref = mediane(y.slice(iDeb, Math.min(n, iDeb + Math.max(3, Math.round(longueur * 0.02 / dx)))));
-  const trace = decimer(y.map((v, i) => [x0 + i * dx, v - ref]), 700);
+  const X = new Float64Array(n), Y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { X[i] = x0 + i * dx; Y[i] = y[i] - ref; }
+  const trace = decimerT(X, Y, 700);
 
-  const res = { info, trace, evts, longueur, perte: perteFichier, estime: false, format: "SOR" };
+  const res = { info, trace, x: X, y: Y, orl, evts, longueur, perte: perteFichier, estime: false, format: info.v1 ? "SOR v1" : "SOR" };
   if (!(res.perte > 0 && res.perte < 100)) { const e = estimer(trace); res.perte = e.perte; res.estime = true; if (!(longueur > 0)) res.longueur = e.longueur; }
   if (!(res.longueur > 0)) res.longueur = n * dx;
   return res;
+}
+
+function decimerT(X, Y, max) {
+  const n = X.length; if (n <= max) return Array.from(X, (x, i) => [x, Y[i]]);
+  const pas = n / max, out = [];
+  for (let i = 0; i < max; i++) { const a = Math.floor(i * pas), b = Math.max(a + 1, Math.floor((i + 1) * pas)); let s = 0; for (let k = a; k < b; k++) s += Y[k]; out.push([X[a], s / (b - a)]); }
+  return out;
 }
 
 function decimer(pts, max) {
@@ -176,7 +206,8 @@ function lireTexte(texte) {
   if (pts.length < 50) throw new Error("csv");
   if (pts[pts.length - 1][0] > 400) pts.forEach(q => q[0] /= 1000); // mètres → km
   const red = decimer(pts, 3000), e = estimer(red); // réduction avant calcul : évite de figer l'appareil sur un très gros fichier
-  return { info: {}, trace: decimer(red.map(([x, y]) => [x, y - e.debut]), 700), evts: [], longueur: e.longueur, perte: e.perte, estime: true, format: "CSV" };
+  const X = Float64Array.from(pts, q => q[0]), Y = Float32Array.from(pts, q => q[1] - e.debut);
+  return { info: {}, trace: decimer(red.map(([x, y]) => [x, y - e.debut]), 700), x: X, y: Y, orl: NaN, evts: [], longueur: e.longueur, perte: e.perte, estime: true, format: "CSV" };
 }
 
 async function chargerMesure(fichier) {
@@ -186,11 +217,18 @@ async function chargerMesure(fichier) {
     if (fichier.size < 20) throw new Error("format");
     const buf = await fichier.arrayBuffer(), debut = new Uint8Array(buf, 0, 4);
     const sor = debut[0] === 77 && debut[1] === 97 && debut[2] === 112 && debut[3] === 0; // « Map\0 »
-    MESURE = sor ? lireSOR(buf) : lireTexte(new TextDecoder("latin1").decode(buf));
+    const texte = new TextDecoder("latin1").decode(buf);
+    const bellcore1 = !sor && texte.includes("DataPts\0") && texte.includes("FxdParams\0");
+    if (!sor && !bellcore1) { // un fichier texte n'a presque pas d'octets de contrôle ; sinon c'est un format propriétaire (TRC, FLW, OFP, MSOR…)
+      const tete = new Uint8Array(buf, 0, Math.min(4096, buf.byteLength)); let ctrl = 0;
+      tete.forEach(b => { if (b < 9 || (b > 13 && b < 32)) ctrl++; });
+      if (ctrl > tete.length * 0.02) throw new Error("prop");
+    }
+    MESURE = sor || bellcore1 ? lireSOR(buf) : lireTexte(texte);
     MESURE.nom = fichier.name;
     $("m-perte").value = ""; $("m-km").value = "";
   } catch (e) {
-    MESURE = null; etat.textContent = t(e.message === "taille" ? "m_err_taille" : "m_err_format"); etat.className = "info erreur";
+    MESURE = null; etat.textContent = t(e.message === "taille" ? "m_err_taille" : e.message === "prop" ? "m_err_prop" : "m_err_format"); etat.className = "info erreur";
   }
   majComparaison();
 }
@@ -208,7 +246,7 @@ function majComparaison() {
   const perte = !Number.isNaN(mp) ? mp : MESURE?.perte, longueur = !Number.isNaN(mk) ? mk : MESURE?.longueur;
   const etat = $("m-etat");
   if (MESURE) {
-    const i = MESURE.info, morceaux = [MESURE.nom, MESURE.format, [i.fabricant, i.modele].filter(Boolean).join(" "), i.lambda ? i.lambda + " nm" : "", i.impulsion ? i.impulsion + " ns" : ""].filter(Boolean);
+    const i = MESURE.info, morceaux = [MESURE.nom, MESURE.format, i.marque, i.modele, i.lambda ? i.lambda + " nm" : "", i.impulsion ? i.impulsion + " ns" : ""].filter(Boolean);
     etat.textContent = morceaux.join(" · "); etat.className = "info";
   } else if (!etat.classList.contains("erreur")) etat.textContent = "";
   $("m-effacer").classList.toggle("cache", !MESURE);
@@ -269,33 +307,10 @@ function majComparaison() {
       return r;
     }));
   }
-  dessinerComparaison(longueur, Lt);
-}
-
-function dessinerComparaison(longueur, Lt) {
-  const NS = "http://www.w3.org/2000/svg";
-  const el = (tag, attrs, texte) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, x]) => e.setAttribute(k, x)); if (texte !== undefined) e.textContent = texte; return e; };
-  const mes = MESURE?.trace || [], th = PROFIL?.pts || [];
-  const total = Math.max(longueur || 0, Lt || 0, 0.1) * 1.04;
-  const W = 360, H = 240, g = 40, d = 14, b = 44, r = 12;
-  const ymin = Math.floor(Math.min(-30, ...mes.filter(q => q[0] <= total).map(q => q[1]), ...th.map(q => q[1])) / 5) * 5, yMax = 5;
-  const X = x => g + (W - g - r) * x / total, Y = y => d + (H - d - b) * (yMax - Math.min(yMax, Math.max(ymin, y))) / (yMax - ymin);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img" });
-  for (let y = 0; y >= ymin; y -= 5) svg.append(el("line", { x1: g, x2: W - r, y1: Y(y), y2: Y(y), stroke: "var(--bord)" }), el("text", { x: g - 4, y: Y(y) + 3, "text-anchor": "end", "font-size": 9, fill: "var(--doux)" }, y));
-  const pas = total <= 2 ? 0.5 : total <= 6 ? 1 : total <= 15 ? 2 : total <= 40 ? 5 : 10;
-  for (let x = 0; x <= total; x += pas) svg.append(el("text", { x: X(x), y: H - b + 12, "text-anchor": "middle", "font-size": 9, fill: "var(--doux)" }, +x.toFixed(2)));
-  svg.append(el("text", { x: g + (W - g - r) / 2, y: H - b + 25, "text-anchor": "middle", "font-size": 9.5, fill: "var(--doux)" }, t("t_dist")));
-  const ligneSvg = (pts, couleur, extra = {}) => svg.append(el("polyline", { points: pts.filter(q => q[0] <= total).map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" "), fill: "none", stroke: couleur, "stroke-width": 1.6, "stroke-linejoin": "round", ...extra }));
-  if (mes.length) ligneSvg(mes, "#e08a1e");
-  if (th.length) ligneSvg(th, "var(--accent)", { "stroke-dasharray": "5 3" });
-  // légende
-  [["#e08a1e", "m_leg_mes", 0, ""], ["var(--accent)", "m_leg_calc", 110, "5 3"]].forEach(([c, cle, dx, da]) => {
-    svg.append(el("line", { x1: g + dx, x2: g + dx + 18, y1: H - 8, y2: H - 8, stroke: c, "stroke-width": 2, "stroke-dasharray": da }), el("text", { x: g + dx + 22, y: H - 5, "font-size": 9.5, fill: "var(--texte)" }, t(cle)));
-  });
-  $("m-graph").replaceChildren(svg);
+  dessinerVue(longueur, perte);
 }
 
 function effacerMesure() {
-  MESURE = null; $("m-fichier").value = ""; $("m-perte").value = ""; $("m-km").value = ""; $("m-etat").textContent = ""; $("m-etat").className = "info";
+  MESURE = null; VUE.mes = null; $("m-fichier").value = ""; $("m-perte").value = ""; $("m-km").value = ""; $("m-etat").textContent = ""; $("m-etat").className = "info";
   majComparaison();
 }

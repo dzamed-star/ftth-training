@@ -520,6 +520,7 @@ $("c-sfp").onchange = () => { $("c-tx").value = SFP[$("c-sfp").value].tx; calcul
 $("m-fichier").onchange = e => e.target.files[0] && chargerMesure(e.target.files[0]);
 ["m-perte", "m-km"].forEach(id => $(id).oninput = majComparaison);
 $("m-effacer").onclick = effacerMesure;
+brancherVue();
 $("horloge").onclick = horloge;
 setInterval(horloge, 1000);
 document.addEventListener("visibilitychange", horloge);

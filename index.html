@@ -152,6 +152,31 @@
         </div>
         <button id="m-effacer" type="button" class="secondaire cache" data-t="m_effacer"></button>
       </div>
+      <div id="vue" class="card vue cache">
+        <div class="vue-tete">
+          <div class="vue-fich"><b id="vue-nom" class="vue-nom"></b><span id="vue-marque" class="marque"></span></div>
+          <div class="vue-stats">
+            <div><span data-t="v_long"></span><b id="vue-long"></b><small>km</small></div>
+            <div><span data-t="v_perte"></span><b id="vue-perte"></b><small>dB</small></div>
+            <div><span data-t="v_orl"></span><b id="vue-orl"></b><small>dB</small></div>
+          </div>
+        </div>
+        <div class="vue-barre">
+          <span id="vue-chip" class="chip"></span>
+          <button id="vue-theo" type="button" class="chip bascule" aria-pressed="true" data-t="m_leg_calc"></button>
+          <span class="vue-nav" dir="ltr"><button id="vue-prev" type="button">◀</button><span id="vue-evt-n"></span><button id="vue-next" type="button">▶</button></span>
+          <span class="vue-zoom" dir="ltr"><button id="vue-moins" type="button">−</button><button id="vue-plus" type="button">+</button><button id="vue-ajuster" type="button" class="large" data-t="v_fit"></button></span>
+        </div>
+        <div id="vue-graph" class="vue-graph" dir="ltr" tabindex="0" role="application"></div>
+        <div id="vue-mini" class="vue-mini" dir="ltr"></div>
+        <p id="vue-evinfo" class="info vue-evinfo cache"></p>
+        <div class="vue-cur" dir="ltr">
+          <label class="actif"><b class="ca">A</b><input id="vue-a" type="number" inputmode="decimal" step="0.001"><small>km</small></label>
+          <label><b class="cb">B</b><input id="vue-b" type="number" inputmode="decimal" step="0.001"><small>km</small></label>
+        </div>
+        <p id="vue-delta" class="vue-delta" dir="ltr"></p>
+        <p class="info" data-t="v_aide"></p>
+      </div>
       <div id="m-cmp" class="cache">
         <div id="m-indice" class="card indice">
           <div class="indice-t" data-t="m_indice"></div>
@@ -162,8 +187,6 @@
         <details class="card"><summary data-t="m_echelle_t"></summary><table id="m-echelle"></table><p class="info" data-t="m_echelle_n"></p></details>
         <div class="card"><table id="m-table"></table></div>
         <p id="m-estime" class="info cache" data-t="m_estime"></p>
-        <h2 data-t="m_graph"></h2>
-        <div class="card"><div id="m-graph" dir="ltr"></div></div>
         <div id="m-evbloc" class="cache">
           <h2 data-t="m_evt"></h2>
           <div class="card"><table id="m-ev"></table></div>
@@ -252,6 +275,7 @@
   <script src="fibres.js"></script>
   <script src="histoire.js"></script>
   <script src="otdr.js"></script>
+  <script src="otdr-vue.js"></script>
   <script src="materiel.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
